@@ -14,7 +14,7 @@ type MatchShareProps = {
 };
 
 /** The configured site URL, or this browser's own address when that is still localhost (so a phone can scan it). */
-function baseUrl() {
+export function baseUrl() {
   const local = /localhost|127\.0\.0\.1/.test(siteUrl);
   if (local && typeof window !== "undefined" && !/localhost|127\.0\.0\.1/.test(window.location.hostname)) {
     return window.location.origin;
@@ -22,7 +22,7 @@ function baseUrl() {
   return siteUrl.replace(/\/$/, "");
 }
 
-function CopyButton({ text, label }: { text: string; label: string }) {
+export function CopyButton({ text, label }: { text: string; label: string }) {
   const [copied, setCopied] = useState(false);
   return (
     <Button
@@ -39,7 +39,7 @@ function CopyButton({ text, label }: { text: string; label: string }) {
   );
 }
 
-function QrCard({ title, note, url, children }: { title: string; note: string; url: string; children?: React.ReactNode }) {
+export function QrCard({ title, note, url, children }: { title: string; note: string; url: string; children?: React.ReactNode }) {
   return (
     <section className="frame grid justify-items-center gap-3 p-5 text-center">
       <h3 className="font-serif text-2xl">{title}</h3>

@@ -13,8 +13,15 @@ type TeamBuilderProps = {
   initial: { nameA: string; nameB: string; teamA: string[]; teamB: string[] } | null;
 };
 
+type Side = "a" | "b";
+/** Players on each side, plus the ones not placed yet (the pool, used when sorting by hand). */
+type Teams = { a: Shufflable[]; b: Shufflable[]; pool: Shufflable[] };
+
 const total = (players: Shufflable[]) => players.reduce((sum, p) => sum + p.rating, 0);
 const countRole = (players: Shufflable[], role: string) => players.filter((p) => p.role === role).length;
+const byName = (a: Shufflable, b: Shufflable) => a.name.localeCompare(b.name);
+
+const small = "min-h-9 rounded-lg border border-white/20 px-2.5 text-xs font-semibold text-muted hover:text-foreground";
 
 export function TeamBuilder({ matchDayId, attendees, history, initial }: TeamBuilderProps) {
   const [state, formAction, pending] = useActionState<WeekFormState, FormData>(confirmTeams, {});
@@ -22,26 +29,46 @@ export function TeamBuilder({ matchDayId, attendees, history, initial }: TeamBui
 
   const [nameA, setNameA] = useState(initial?.nameA ?? "Team A");
   const [nameB, setNameB] = useState(initial?.nameB ?? "Team B");
-  const [teams, setTeams] = useState<{ a: Shufflable[]; b: Shufflable[] }>(() => {
-    if (!initial) return { a: [], b: [] };
+  const [teams, setTeams] = useState<Teams>(() => {
+    if (!initial) return { a: [], b: [], pool: [] };
     const byId = new Map(attendees.map((p) => [p.id, p]));
     const pick = (ids: string[]) => ids.map((id) => byId.get(id)).filter((p): p is Shufflable => Boolean(p));
-    return { a: pick(initial.teamA), b: pick(initial.teamB) };
+    const a = pick(initial.teamA);
+    const b = pick(initial.teamB);
+    const placed = new Set([...a, ...b].map((p) => p.id));
+    return { a, b, pool: attendees.filter((p) => !placed.has(p.id)) };
   });
 
-  const shuffled = teams.a.length + teams.b.length > 0;
+  const started = teams.a.length + teams.b.length + teams.pool.length > 0;
 
   const shuffle = () => {
     const result = shuffleTeams(attendees, { teammateHistory: historyMap, iterations: 600 });
-    setTeams({ a: result.teamA, b: result.teamB });
+    setTeams({ a: result.teamA, b: result.teamB, pool: [] });
   };
 
-  const move = (player: Shufflable, from: "a" | "b") => {
-    const to = from === "a" ? "b" : "a";
+  /** Hand-sorting: everyone starts unplaced, and you put each player on a side. */
+  const sortByHand = () => setTeams({ a: [], b: [], pool: [...attendees].sort(byName) });
+
+  /** Fills the empty seats: shuffles only the players still in the pool, keeping the ones you placed. */
+  const shufflePool = () => {
+    if (teams.pool.length === 0) return;
+    const result = shuffleTeams(teams.pool, { teammateHistory: historyMap, iterations: 600 });
+    // The side with the lower rating total takes the stronger half, so the shuffle evens things out.
+    const aFirst = total(teams.a) <= total(teams.b);
+    const [first, second] = total(result.teamA) >= total(result.teamB) ? [result.teamA, result.teamB] : [result.teamB, result.teamA];
+    setTeams((current) => ({
+      a: [...current.a, ...(aFirst ? first : second)],
+      b: [...current.b, ...(aFirst ? second : first)],
+      pool: [],
+    }));
+  };
+
+  const place = (player: Shufflable, from: Side | "pool", to: Side | "pool") => {
+    if (from === to) return;
     setTeams((current) => ({
       ...current,
       [from]: current[from].filter((p) => p.id !== player.id),
-      [to]: [...current[to], player],
+      [to]: to === "pool" ? [...current.pool, player].sort(byName) : [...current[to], player],
     }));
   };
 
@@ -50,9 +77,11 @@ export function TeamBuilder({ matchDayId, attendees, history, initial }: TeamBui
   }
 
   const sides = [
-    { key: "a" as const, name: nameA, setName: setNameA, players: teams.a },
-    { key: "b" as const, name: nameB, setName: setNameB, players: teams.b },
+    { key: "a" as const, name: nameA, setName: setNameA, players: teams.a, other: "b" as const },
+    { key: "b" as const, name: nameB, setName: setNameB, players: teams.b, other: "a" as const },
   ];
+  const unplaced = teams.pool.length;
+  const canConfirm = unplaced === 0 && teams.a.length > 0 && teams.b.length > 0;
 
   return (
     <form action={formAction} className="space-y-4">
@@ -62,12 +91,45 @@ export function TeamBuilder({ matchDayId, attendees, history, initial }: TeamBui
 
       <div className="flex flex-wrap gap-2">
         <Button type="button" onClick={shuffle}>
-          {shuffled ? "Reshuffle" : "Shuffle teams"}
+          {started ? "Reshuffle" : "Shuffle teams"}
         </Button>
+        <Button type="button" variant="ghost" onClick={sortByHand}>
+          Sort by hand
+        </Button>
+        {unplaced > 0 && unplaced < attendees.length ? (
+          <Button type="button" variant="ghost" onClick={shufflePool}>
+            Shuffle the rest
+          </Button>
+        ) : null}
       </div>
 
-      {shuffled ? (
+      {started ? (
         <>
+          {unplaced > 0 ? (
+            <section className="frame p-4">
+              <h3 className="mb-2 text-sm font-semibold">
+                Not placed yet <span className="font-normal text-muted">({unplaced})</span>
+              </h3>
+              <ul className="grid gap-1.5 sm:grid-cols-2">
+                {teams.pool.map((player) => (
+                  <li key={player.id} className="flex items-center justify-between gap-2 text-sm">
+                    <span className="min-w-0 truncate">
+                      {player.name} <span className="text-muted">{player.role} · {player.rating}</span>
+                    </span>
+                    <span className="flex flex-none gap-1.5">
+                      <button type="button" onClick={() => place(player, "pool", "a")} className={small} aria-label={`Put ${player.name} in ${nameA}`}>
+                        → {nameA.slice(0, 8) || "A"}
+                      </button>
+                      <button type="button" onClick={() => place(player, "pool", "b")} className={small} aria-label={`Put ${player.name} in ${nameB}`}>
+                        → {nameB.slice(0, 8) || "B"}
+                      </button>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : null}
+
           <div className="grid gap-4 md:grid-cols-2">
             {sides.map((side) => (
               <section key={side.key} className="frame p-4">
@@ -84,20 +146,26 @@ export function TeamBuilder({ matchDayId, attendees, history, initial }: TeamBui
                   {side.players.length} players · rating {total(side.players)} · {countRole(side.players, "keeper")} keeper
                   · {countRole(side.players, "bowler") + countRole(side.players, "all-rounder")} bowling options
                 </p>
-                <ul className="space-y-1">
+                {side.players.length === 0 ? <p className="text-sm text-faint">No players yet.</p> : null}
+                <ul className="space-y-1.5">
                   {side.players.map((player) => (
                     <li key={player.id} className="flex items-center justify-between gap-2 text-sm">
-                      <span>
+                      <span className="min-w-0 truncate">
                         {player.name} <span className="text-muted">{player.role} · {player.rating}</span>
                       </span>
-                      <button
-                        type="button"
-                        onClick={() => move(player, side.key)}
-                        className="rounded border border-border px-2 py-0.5 text-xs text-muted hover:text-foreground"
-                        aria-label={`Move ${player.name} to the other team`}
-                      >
-                        {side.key === "a" ? "Move →" : "← Move"}
-                      </button>
+                      <span className="flex flex-none gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => place(player, side.key, side.other)}
+                          className={small}
+                          aria-label={`Move ${player.name} to the other team`}
+                        >
+                          {side.key === "a" ? "Move →" : "← Move"}
+                        </button>
+                        <button type="button" onClick={() => place(player, side.key, "pool")} className={small} aria-label={`Take ${player.name} out of the team`}>
+                          Remove
+                        </button>
+                      </span>
                     </li>
                   ))}
                 </ul>
@@ -107,9 +175,10 @@ export function TeamBuilder({ matchDayId, attendees, history, initial }: TeamBui
           <p className="text-sm text-muted">
             Rating gap: {Math.abs(total(teams.a) - total(teams.b))}. The highest-rated player on each side becomes captain.
           </p>
+          {unplaced > 0 ? <p className="text-sm text-amber">Place the {unplaced} remaining {unplaced === 1 ? "player" : "players"} to confirm.</p> : null}
           {state.error ? <p className="text-sm text-danger">{state.error}</p> : null}
-          {state.saved ? <p className="text-sm text-accent">Teams confirmed.</p> : null}
-          <Button type="submit" disabled={pending}>
+          {state.saved ? <p className="text-sm text-accent">Teams saved.</p> : null}
+          <Button type="submit" disabled={pending || !canConfirm}>
             {pending ? "Saving..." : "Confirm teams"}
           </Button>
         </>

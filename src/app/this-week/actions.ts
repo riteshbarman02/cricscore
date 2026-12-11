@@ -111,7 +111,31 @@ export async function confirmTeams(_previous: WeekFormState, formData: FormData)
       .or(`team_a_id.in.(${existingIds.join(",")}),team_b_id.in.(${existingIds.join(",")})`)
       .limit(1);
     if (usedError) return { error: usedError.message };
-    if (used?.length) return { error: "A match already uses these teams, so they can't be changed." };
+    if (used?.length) {
+      // A match uses these teams, so the players can't change. The names can: matches read them live.
+      const { data: current, error: currentError } = await db
+        .from("teams")
+        .select("id, color, team_players(player_id)")
+        .in("id", existingIds);
+      if (currentError) return { error: currentError.message };
+      const rows = (current ?? []) as unknown as { id: string; color: string; team_players: { player_id: string }[] }[];
+      const same = (ids: string[], color: string) => {
+        const row = rows.find((r) => r.color === color);
+        const have = new Set(row?.team_players.map((p) => p.player_id));
+        return row && have.size === ids.length && ids.every((id) => have.has(id)) ? row : null;
+      };
+      const rowA = same(teamA, colors.A);
+      const rowB = same(teamB, colors.B);
+      if (!rowA || !rowB) return { error: "A match already uses these teams, so the players can't be changed. You can still rename them." };
+      const renamed = await Promise.all([
+        db.from("teams").update({ name: nameA }).eq("id", rowA.id),
+        db.from("teams").update({ name: nameB }).eq("id", rowB.id),
+      ]);
+      const failed = renamed.find((r) => r.error);
+      if (failed?.error) return { error: failed.error.message };
+      revalidatePath("/", "layout");
+      return { saved: true };
+    }
     const { error: deleteError } = await db.from("teams").delete().in("id", existingIds);
     if (deleteError) return { error: deleteError.message };
   }
@@ -144,6 +168,6 @@ export async function confirmTeams(_previous: WeekFormState, formData: FormData)
   const { error: memberError } = await db.from("team_players").insert(members);
   if (memberError) return { error: memberError.message };
 
-  revalidatePath("/this-week");
+  revalidatePath("/", "layout");
   return { saved: true };
 }

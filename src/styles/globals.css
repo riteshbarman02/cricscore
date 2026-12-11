@@ -74,7 +74,11 @@
     radial-gradient(48% 40% at 100% 6%, rgba(46, 125, 50, 0.30), transparent 62%),
     radial-gradient(46% 38% at 88% 100%, rgba(246, 176, 74, 0.17), transparent 62%),
     radial-gradient(40% 34% at 0% 78%, rgba(102, 187, 106, 0.12), transparent 62%),
-    linear-gradient(180deg, #0a2014 0%, #061209 100%) fixed;
+    linear-gradient(180deg, #0a2014 0%, #061209 100%);
+    /* every layer stays put and is drawn once; otherwise a tall page repeats the glows down the screen */
+    background-attachment: fixed;
+    background-repeat: no-repeat;
+    background-color: #061209;
     color: var(--fg);
     font-family: var(--font-sans);
     font-size: 16px;
