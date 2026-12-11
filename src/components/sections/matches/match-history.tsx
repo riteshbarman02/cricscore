@@ -1,46 +1,35 @@
 import Link from "next/link";
+import { ScoreboardCard } from "@/components/ui/scoreboard-card";
 import { isAdmin } from "@/lib/admin-auth";
-import { loadRecentMatches, statusLabel } from "@/lib/match";
+import { loadCards } from "@/lib/home";
 
-const formatDate = (value: string) =>
-  new Date(value).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
+const footerLinks = (code: string) => [
+  { label: "Scorecard", href: `/m/${code}?tab=scorecard` },
+  { label: "Graphs", href: `/m/${code}?tab=graphs` },
+];
 
 export async function MatchHistory() {
-  const [admin, matches] = await Promise.all([isAdmin(), loadRecentMatches()]);
+  const [admin, cards] = await Promise.all([isAdmin(), loadCards(12)]);
 
   return (
-    <div className="grid gap-5">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-5">
       {admin ? (
         <Link
           href="/matches/new"
-          className="inline-flex min-h-11 items-center justify-center rounded-md border border-transparent bg-[var(--btn-bg)] px-4 py-2 text-[0.95rem] font-semibold text-[var(--btn-fg)] sm:justify-self-start"
+          className="inline-flex min-h-12 items-center justify-center rounded-2xl bg-[var(--btn-bg)] px-5 text-[0.95rem] font-semibold text-[var(--btn-fg)] shadow-[0_10px_30px_-12px_var(--accent)] sm:justify-self-start"
         >
           New match
         </Link>
       ) : null}
 
-      {matches.length === 0 ? (
+      {cards.length === 0 ? (
         <p className="text-sm text-muted">No matches yet.</p>
       ) : (
-        <ul className="grid gap-3">
-          {matches.map((match) => (
-            <li key={match.id}>
-              <Link href={`/m/${match.publicCode}`} className="frame block p-4 transition hover:border-accent">
-                <div className="mb-2 flex items-center justify-between gap-2 font-mono text-[0.7rem] uppercase tracking-[0.12em] text-faint">
-                  <span>{formatDate(match.createdAt)}</span>
-                  <span className={match.status === "live" ? "badge" : ""}>{statusLabel[match.status]}</span>
-                </div>
-                <p className="font-serif text-2xl leading-tight">
-                  {match.teamA.name} <span className="text-faint">vs</span> {match.teamB.name}
-                </p>
-                <p className="mt-1 text-sm text-muted">
-                  {match.overs} overs · {match.playersPerSide} a side · {match.ballType} ball
-                  {match.resultText ? ` · ${match.resultText}` : ""}
-                </p>
-              </Link>
-            </li>
+        <div className="grid gap-5 md:grid-cols-2">
+          {cards.map((card) => (
+            <ScoreboardCard key={card.code} card={card} href={`/m/${card.code}`} footer={footerLinks(card.code)} />
           ))}
-        </ul>
+        </div>
       )}
     </div>
   );

@@ -1,17 +1,26 @@
+import { Avatar } from "@/components/ui/avatar";
+import { TeamLogo } from "@/components/ui/team-logo";
 import type { LiveSnapshot } from "@/lib/live-types";
 
 export function TeamsTab({ snapshot }: { snapshot: LiveSnapshot }) {
   return (
     <div className="grid gap-4">
       <div className="grid gap-4 md:grid-cols-2">
-        {snapshot.teams.map((team) => (
+        {snapshot.teams.map((team, index) => (
           <section key={team.id} className="frame p-4">
-            <div className="mb-3 h-1 w-12 rounded-full" style={{ background: team.color }} />
-            <h2 className="font-serif text-2xl leading-tight">{team.name}</h2>
-            <p className="mb-3 font-mono text-xs uppercase tracking-[0.1em] text-faint">{team.players.length} players</p>
-            <ul className="space-y-1.5 text-[0.95rem]">
+            <div className="mb-4 flex items-center gap-3">
+              <TeamLogo side={index === 0 ? "A" : "B"} name={team.name} src={team.logoUrl} color={team.color} size={52} />
+              <div>
+                <h2 className="text-xl font-extrabold leading-tight">{team.name}</h2>
+                <p className="text-xs font-medium uppercase tracking-wide text-faint">{team.players.length} players</p>
+              </div>
+            </div>
+            <ul className="grid gap-2 text-[0.95rem]">
               {team.players.map((player) => (
-                <li key={player.id}>{player.name}</li>
+                <li key={player.id} className="flex items-center gap-3">
+                  <Avatar src={player.photoUrl} name={player.name} size={36} />
+                  {player.name}
+                </li>
               ))}
             </ul>
           </section>

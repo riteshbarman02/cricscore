@@ -55,7 +55,7 @@ function beep(kind: LiveEventKind) {
 async function burst(strong: boolean) {
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   const { default: confetti } = await import("canvas-confetti");
-  const colors = ["#2fb8f0", "#f4efe6", "#f6b04a", "#3ecf8e"];
+  const colors = ["#4caf50", "#f4efe6", "#f6b04a", "#a5d6a7"];
   confetti({ particleCount: strong ? 160 : 90, spread: 80, origin: { y: 0.62 }, colors });
   if (strong) setTimeout(() => confetti({ particleCount: 80, angle: 60, spread: 60, origin: { x: 0 }, colors }), 250);
   if (strong) setTimeout(() => confetti({ particleCount: 80, angle: 120, spread: 60, origin: { x: 1 }, colors }), 250);
@@ -103,7 +103,7 @@ function Toast({ event }: { event: LiveEvent }) {
   const over = event.kind === "over";
   return (
     <div
-      className={`${over ? "tcs-slide-up bottom-6" : "tcs-slide-down top-20"} pointer-events-none fixed left-1/2 z-[70] w-[min(92vw,22rem)] rounded-md border bg-solid px-4 py-3 text-center shadow-2xl ${
+      className={`${over ? "tcs-slide-up bottom-28 md:bottom-6" : "tcs-slide-down top-24"} pointer-events-none fixed left-1/2 z-[70] w-[min(92vw,22rem)] rounded-md border bg-solid px-4 py-3 text-center shadow-2xl ${
         over ? "border-border-strong" : "border-amber"
       }`}
       role="status"
@@ -180,7 +180,7 @@ export function AnimationLayer({ queue, onDone, sound }: AnimationLayerProps) {
         type="button"
         aria-label="Dismiss"
         onClick={onDone}
-        className="absolute inset-0 bg-[#050d1f]/80 backdrop-blur-[2px]"
+        className="absolute inset-0 bg-[#030f08]/80 backdrop-blur-[2px]"
       />
       <div className="pointer-events-none relative">
         <Moment key={current.id} event={current} />

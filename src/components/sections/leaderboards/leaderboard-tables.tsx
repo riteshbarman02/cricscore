@@ -12,6 +12,7 @@ export async function LeaderboardTables({ searchParams }: { searchParams: Promis
   const counted = filterByRange(matches, range, new Date());
   const boards = buildBoards([...aggregate(counted).values()]);
   const names = Object.fromEntries(Object.values(players).map((p) => [p.id, p.name]));
+  const photos = Object.fromEntries(Object.values(players).map((p) => [p.id, p.photoUrl]));
   const label = rangeOptions.find((option) => option.id === range)?.label ?? "All time";
 
   return (
@@ -27,17 +28,17 @@ export async function LeaderboardTables({ searchParams }: { searchParams: Promis
         <InfoCard title="Nothing to rank yet">Leaderboards fill up as matches finish. {matches.length > 0 ? "Try a longer period." : ""}</InfoCard>
       ) : (
         <div className="grid gap-4 md:grid-cols-2">
-          <LeaderboardCard title="Most runs" badge={{ text: "Orange cap", tone: "amber" }} rows={boards.runs} names={names} />
-          <LeaderboardCard title="Most wickets" badge={{ text: "Purple cap", tone: "red" }} rows={boards.wickets} names={names} />
-          <LeaderboardCard title="MVP" rows={boards.mvp} names={names} note="Batting, bowling and fielding points" />
-          <LeaderboardCard title="Player of the Match" rows={boards.potm} names={names} />
-          <LeaderboardCard title="Most sixes" rows={boards.sixes} names={names} />
-          <LeaderboardCard title="Most fours" rows={boards.fours} names={names} />
-          <LeaderboardCard title="Highest score" rows={boards.highest} names={names} />
-          <LeaderboardCard title="Best bowling" rows={boards.bestBowling} names={names} />
-          <LeaderboardCard title="Best strike rate" rows={boards.strikeRate} names={names} note={`Faced at least ${minimums.strikeRateBalls} balls`} />
-          <LeaderboardCard title="Best economy" rows={boards.economy} names={names} note={`Bowled at least ${minimums.economyBalls / 6} overs`} />
-          <LeaderboardCard title="Win % when playing" rows={boards.winRate} names={names} note={`At least ${minimums.winRateMatches} matches`} />
+          <LeaderboardCard title="Most runs" badge={{ text: "Orange cap", tone: "amber" }} rows={boards.runs} names={names} photos={photos} />
+          <LeaderboardCard title="Most wickets" badge={{ text: "Purple cap", tone: "red" }} rows={boards.wickets} names={names} photos={photos} />
+          <LeaderboardCard title="MVP" rows={boards.mvp} names={names} photos={photos} note="Batting, bowling and fielding points" />
+          <LeaderboardCard title="Player of the Match" rows={boards.potm} names={names} photos={photos} />
+          <LeaderboardCard title="Most sixes" rows={boards.sixes} names={names} photos={photos} />
+          <LeaderboardCard title="Most fours" rows={boards.fours} names={names} photos={photos} />
+          <LeaderboardCard title="Highest score" rows={boards.highest} names={names} photos={photos} />
+          <LeaderboardCard title="Best bowling" rows={boards.bestBowling} names={names} photos={photos} />
+          <LeaderboardCard title="Best strike rate" rows={boards.strikeRate} names={names} photos={photos} note={`Faced at least ${minimums.strikeRateBalls} balls`} />
+          <LeaderboardCard title="Best economy" rows={boards.economy} names={names} photos={photos} note={`Bowled at least ${minimums.economyBalls / 6} overs`} />
+          <LeaderboardCard title="Win % when playing" rows={boards.winRate} names={names} photos={photos} note={`At least ${minimums.winRateMatches} matches`} />
         </div>
       )}
     </div>

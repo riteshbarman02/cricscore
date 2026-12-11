@@ -20,13 +20,21 @@ export type DerivedView = {
   /** The innings being played now (or the last one played). Null before the match has started. */
   current: DerivedInnings | null;
   names: Record<string, string>;
+  /** Player picture addresses by player id (null where none was uploaded). */
+  photos: Record<string, string | null>;
 };
 
 /** Works out each innings' score and state from the raw balls. Runs in the browser on every update. */
 export function deriveView(snapshot: LiveSnapshot): DerivedView {
   const teams = new Map(snapshot.teams.map((team) => [team.id, team]));
   const names: Record<string, string> = {};
-  for (const team of snapshot.teams) for (const player of team.players) names[player.id] = player.name;
+  const photos: Record<string, string | null> = {};
+  for (const team of snapshot.teams) {
+    for (const player of team.players) {
+      names[player.id] = player.name;
+      photos[player.id] = player.photoUrl;
+    }
+  }
 
   const innings: DerivedInnings[] = snapshot.innings.flatMap((i) => {
     const battingTeam = teams.get(i.battingTeamId);
@@ -48,7 +56,7 @@ export function deriveView(snapshot: LiveSnapshot): DerivedView {
   });
 
   const started = innings.filter((i) => i.hasOpeners);
-  return { innings, current: started[started.length - 1] ?? null, names };
+  return { innings, current: started[started.length - 1] ?? null, names, photos };
 }
 
 /**

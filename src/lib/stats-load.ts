@@ -4,7 +4,7 @@ import { rowsToEntries, type BallRow, type EventRow } from "@/lib/scoring/entrie
 import type { InningsInput, MatchInput } from "@/lib/stats";
 import { serviceClient } from "@/lib/supabase/server";
 
-export type PlayerInfo = { id: string; name: string; role: string; rating: number; isActive: boolean };
+export type PlayerInfo = { id: string; name: string; role: string; rating: number; isActive: boolean; photoUrl: string | null };
 
 export type StatsData = {
   /** Finished matches, oldest first. */
@@ -46,8 +46,8 @@ export async function loadStatsData(): Promise<StatsData> {
   const db = serviceClient();
 
   const [playerRows, matchRows] = await Promise.all([
-    readAll<{ id: string; name: string; role: string; skill_rating: number; is_active: boolean }>((from, to) =>
-      db.from("players").select("id, name, role, skill_rating, is_active").order("id").range(from, to),
+    readAll<{ id: string; name: string; role: string; skill_rating: number; is_active: boolean; photo_url: string | null }>((from, to) =>
+      db.from("players").select("id, name, role, skill_rating, is_active, photo_url").order("id").range(from, to),
     ),
     readAll<MatchRow>((from, to) =>
       db
@@ -60,7 +60,7 @@ export async function loadStatsData(): Promise<StatsData> {
   ]);
 
   const players: Record<string, PlayerInfo> = {};
-  for (const p of playerRows) players[p.id] = { id: p.id, name: p.name, role: p.role, rating: Number(p.skill_rating), isActive: p.is_active };
+  for (const p of playerRows) players[p.id] = { id: p.id, name: p.name, role: p.role, rating: Number(p.skill_rating), isActive: p.is_active, photoUrl: p.photo_url };
 
   if (matchRows.length === 0) return { matches: [], players };
 

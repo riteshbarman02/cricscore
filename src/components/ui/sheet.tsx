@@ -37,9 +37,9 @@ export function Sheet({ open, title, onClose, children }: SheetProps) {
         onClick={onClose}
         className={`absolute inset-0 bg-black/60 ${onClose ? "" : "cursor-default"}`}
       />
-      <div className="relative max-h-[88vh] w-full overflow-y-auto rounded-t-2xl border border-border-strong bg-solid p-4 pb-[max(1rem,env(safe-area-inset-bottom))] shadow-2xl sm:max-w-md sm:rounded-2xl">
+      <div className="relative max-h-[88vh] w-full overflow-y-auto rounded-t-[28px] border border-white/20 bg-[#0f2b1c]/90 p-4 backdrop-blur-2xl pb-[max(1rem,env(safe-area-inset-bottom))] shadow-2xl sm:max-w-md sm:rounded-[28px]">
         <div className="mb-3 flex items-center justify-between gap-3">
-          <h2 className="font-serif text-2xl leading-tight">{title}</h2>
+          <h2 className="text-xl font-extrabold leading-tight">{title}</h2>
           {onClose ? (
             <button
               type="button"

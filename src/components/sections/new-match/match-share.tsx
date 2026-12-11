@@ -45,7 +45,7 @@ function QrCard({ title, note, url, children }: { title: string; note: string; u
       <h3 className="font-serif text-2xl">{title}</h3>
       <p className="text-sm text-muted">{note}</p>
       <div className="rounded-md bg-cream p-2">
-        <QRCodeSVG value={url} size={176} level="M" marginSize={1} fgColor="#0b1b36" bgColor="#f4efe6" />
+        <QRCodeSVG value={url} size={176} level="M" marginSize={1} fgColor="#0b2316" bgColor="#f4efe6" />
       </div>
       <p className="max-w-full break-all font-mono text-xs text-faint">{url}</p>
       {children}

@@ -13,6 +13,7 @@ export type Player = {
   batting_style: (typeof battingStyles)[number] | null;
   bowling_style: (typeof bowlingStyles)[number] | null;
   is_active: boolean;
+  photo_url: string | null;
 };
 
 export const playerSchema = z.object({

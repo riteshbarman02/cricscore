@@ -1,9 +1,11 @@
 "use client";
 
-import { useActionState, useEffect, useRef } from "react";
+import { startTransition, useActionState, useEffect, useRef, useState } from "react";
 import type { PlayerFormState } from "@/app/players/actions";
+import { AvatarPlaceholder } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Field, inputClass } from "@/components/ui/field";
+import { PhotoField, type PhotoChoice } from "@/components/ui/photo-field";
 import { battingStyles, bowlingStyles, playerRoles, type Player } from "@/lib/players";
 
 type PlayerFormProps = {
@@ -17,6 +19,19 @@ type PlayerFormProps = {
 export function PlayerForm({ action, player, submitLabel, onSaved, onCancel }: PlayerFormProps) {
   const [state, formAction, pending] = useActionState<PlayerFormState, FormData>(action, {});
   const formRef = useRef<HTMLFormElement>(null);
+  const [photo, setPhoto] = useState<PhotoChoice>({ blob: null, remove: false });
+  // changing the key starts a fresh photo picker after a player has been added
+  const [pickerKey, setPickerKey] = useState(0);
+
+  // After a player is added, start over with an empty photo picker (state is adjusted while rendering).
+  const [handled, setHandled] = useState<PlayerFormState | null>(null);
+  if (state.saved && handled !== state) {
+    setHandled(state);
+    if (!player) {
+      setPhoto({ blob: null, remove: false });
+      setPickerKey((key) => key + 1);
+    }
+  }
 
   useEffect(() => {
     if (!state.saved) return;
@@ -25,8 +40,29 @@ export function PlayerForm({ action, player, submitLabel, onSaved, onCancel }: P
   }, [state, player, onSaved]);
 
   return (
-    <form ref={formRef} action={formAction} className="space-y-3">
+    <form
+      ref={formRef}
+      // Submitted by hand so the small, already-shrunk photo can ride along with the fields.
+      onSubmit={(event) => {
+        event.preventDefault();
+        const data = new FormData(event.currentTarget);
+        if (photo.blob) data.set("photo", photo.blob, "photo.jpg");
+        else if (photo.remove) data.set("removePhoto", "1");
+        startTransition(() => formAction(data));
+      }}
+      className="space-y-4"
+    >
       {player ? <input type="hidden" name="id" value={player.id} /> : null}
+
+      <PhotoField
+        key={pickerKey}
+        label="Photo"
+        current={player?.photo_url ?? null}
+        placeholder={<AvatarPlaceholder className="size-full" />}
+        camera="user"
+        onChange={setPhoto}
+      />
+
       <div className="grid gap-3 sm:grid-cols-3">
         <Field label="Name">
           <input name="name" required defaultValue={player?.name} className={inputClass} />
@@ -35,16 +71,7 @@ export function PlayerForm({ action, player, submitLabel, onSaved, onCancel }: P
           <input name="nickname" defaultValue={player?.nickname ?? ""} className={inputClass} />
         </Field>
         <Field label="Rating (1 to 10)">
-          <input
-            name="skill_rating"
-            type="number"
-            min={1}
-            max={10}
-            step={0.5}
-            required
-            defaultValue={player?.skill_rating ?? 5}
-            className={inputClass}
-          />
+          <input name="skill_rating" type="number" min={1} max={10} step={0.5} required defaultValue={player?.skill_rating ?? 5} className={inputClass} />
         </Field>
         <Field label="Role">
           <select name="role" defaultValue={player?.role ?? "batter"} className={inputClass}>
@@ -74,6 +101,7 @@ export function PlayerForm({ action, player, submitLabel, onSaved, onCancel }: P
           </select>
         </Field>
       </div>
+
       {state.error ? <p className="text-sm text-danger">{state.error}</p> : null}
       <div className="flex gap-2">
         <Button type="submit" disabled={pending}>

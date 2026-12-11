@@ -1,5 +1,6 @@
 "use client";
 
+import { useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { LiveSnapshot } from "@/lib/live-types";
 import { deriveView, diffEvents } from "@/lib/live-view";
@@ -39,7 +40,9 @@ function UpdatedAgo({ since }: { since: number | null }) {
 }
 
 export function LiveView({ initial }: { initial: LiveSnapshot }) {
-  const [tab, setTab] = useState<TabId>("live");
+  // the cards on the home screen link here with ?tab=scorecard or ?tab=graphs
+  const requested = useSearchParams().get("tab");
+  const [tab, setTab] = useState<TabId>(TABS.some((item) => item.id === requested) ? (requested as TabId) : "live");
   const [queue, setQueue] = useState<LiveEvent[]>([]);
   const [sound, setSound] = useState(false);
 
@@ -76,7 +79,7 @@ export function LiveView({ initial }: { initial: LiveSnapshot }) {
         </button>
       </div>
 
-      <div role="tablist" aria-label="Match views" className="sticky top-16 z-40 -mx-4 flex gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden border-b border-border bg-background/85 px-4 py-2 backdrop-blur-md sm:mx-0 sm:rounded-md sm:border">
+      <div role="tablist" aria-label="Match views" className="glass-bar sticky top-[5.25rem] z-40 flex gap-1 overflow-x-auto rounded-2xl p-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {TABS.map((item) => (
           <button
             key={item.id}
@@ -84,8 +87,8 @@ export function LiveView({ initial }: { initial: LiveSnapshot }) {
             role="tab"
             aria-selected={tab === item.id}
             onClick={() => setTab(item.id)}
-            className={`min-h-11 flex-1 whitespace-nowrap rounded-md border px-3 text-sm font-semibold transition ${
-              tab === item.id ? "border-accent/60 text-accent" : "border-transparent text-muted hover:text-foreground"
+            className={`min-h-10 flex-1 whitespace-nowrap rounded-xl px-3 text-sm font-semibold transition ${
+              tab === item.id ? "bg-white/20 text-foreground shadow-[inset_0_1px_0_rgba(255,255,255,0.3)]" : "text-muted hover:text-foreground"
             }`}
           >
             {item.label}

@@ -1,4 +1,4 @@
--- Turf Cricket Scorer: initial schema (see docs/PLAN.md, section 5).
+-- Cricket Champs: initial schema (see docs/PLAN.md, section 5).
 -- Run in the Supabase SQL editor, or with the Supabase CLI: supabase db push
 --
 -- Access model: the browser may only READ the public tables (needed for Realtime).

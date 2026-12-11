@@ -1,8 +1,8 @@
 import type { Entry } from "@/lib/scoring/types";
 
-export type LivePlayer = { id: string; name: string };
+export type LivePlayer = { id: string; name: string; photoUrl: string | null };
 
-export type LiveTeam = { id: string; name: string; color: string; players: LivePlayer[] };
+export type LiveTeam = { id: string; name: string; color: string; /** The uploaded team picture, or null for the placeholder badge. */ logoUrl: string | null; players: LivePlayer[] };
 
 export type LiveInnings = {
   number: number;

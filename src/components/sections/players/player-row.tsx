@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useCallback, useState } from "react";
 import { setPlayerActive, updatePlayer } from "@/app/players/actions";
+import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import type { Player } from "@/lib/players";
 import { PlayerForm } from "./player-form";
@@ -13,7 +14,7 @@ export function PlayerRow({ player, isAdmin }: { player: Player; isAdmin: boolea
 
   if (editing) {
     return (
-      <li className="rounded-md border border-accent bg-card p-3">
+      <li className="frame border-accent/60 p-4">
         <PlayerForm
           action={updatePlayer}
           player={player}
@@ -26,9 +27,13 @@ export function PlayerRow({ player, isAdmin }: { player: Player; isAdmin: boolea
   }
 
   return (
-    <li className={`flex flex-wrap items-center justify-between gap-2 rounded-md border border-border bg-card px-3 py-2 ${player.is_active ? "" : "opacity-60"}`}>
-      <div>
-        <p className="font-medium">
+    <li className={`frame flex flex-wrap items-center justify-between gap-3 px-3 py-3 ${player.is_active ? "" : "opacity-60"}`}>
+      <div className="flex min-w-0 items-center gap-3">
+        <Link href={`/players/${player.id}`} aria-label={`${player.name}'s profile`}>
+          <Avatar src={player.photo_url} name={player.name} size={48} />
+        </Link>
+        <div className="min-w-0">
+          <p className="font-medium">
           <Link href={`/players/${player.id}`} className="hover:text-accent">
             {player.name}
           </Link>
@@ -38,6 +43,7 @@ export function PlayerRow({ player, isAdmin }: { player: Player; isAdmin: boolea
           {player.role} · {player.batting_style ?? "RHB"} · bowling {player.bowling_style ?? "none"} · rating {player.skill_rating}
           {player.is_active ? "" : " · archived"}
         </p>
+        </div>
       </div>
       {isAdmin ? (
         <div className="flex gap-2">

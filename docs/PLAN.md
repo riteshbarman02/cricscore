@@ -1,4 +1,4 @@
-# Turf Cricket Scorer: Project Plan
+# Cricket Champs: Project Plan
 
 A private, CricHeroes-style scoring website for our weekly turf matches.
 **Stack:** Next.js (App Router, `src/` directory, TypeScript), deployed on Vercel.

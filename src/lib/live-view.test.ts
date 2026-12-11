@@ -7,7 +7,8 @@ const team = (id: string, name: string, players: string[]) => ({
   id,
   name,
   color: "#2fb8f0",
-  players: players.map((p) => ({ id: p, name: p.toUpperCase() })),
+  logoUrl: null,
+  players: players.map((p) => ({ id: p, name: p.toUpperCase(), photoUrl: null })),
 });
 
 const base = (innings: LiveSnapshot["innings"], status: LiveSnapshot["status"] = "live", resultText: string | null = null): LiveSnapshot => ({

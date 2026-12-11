@@ -1,8 +1,9 @@
 import "server-only";
 import type { LiveSnapshot } from "@/lib/live-types";
 import { loadScorerData, type ScorerData } from "@/lib/scorer";
+import { loadTeamLogos, type TeamLogos } from "@/lib/team-logos";
 
-function toSnapshot(data: ScorerData): LiveSnapshot {
+function toSnapshot(data: ScorerData, logos: TeamLogos): LiveSnapshot {
   const { match, teams, innings } = data;
   const [a, b] = [teams[match.teamA.id], teams[match.teamB.id]];
   const tossWinner = match.tossWinnerId === a.id ? a : b;
@@ -24,7 +25,10 @@ function toSnapshot(data: ScorerData): LiveSnapshot {
       lastManStands: match.lastManStands,
       maxOversPerBowler: match.maxOversPerBowler,
     },
-    teams: [a, b],
+    teams: [
+      { ...a, logoUrl: logos.a },
+      { ...b, logoUrl: logos.b },
+    ],
     innings: innings.map((i) => ({
       number: i.number,
       battingTeamId: i.battingTeamId,
@@ -36,6 +40,6 @@ function toSnapshot(data: ScorerData): LiveSnapshot {
 }
 
 export async function loadLiveSnapshot(code: string): Promise<LiveSnapshot | null> {
-  const data = await loadScorerData(code);
-  return data ? toSnapshot(data) : null;
+  const [data, logos] = await Promise.all([loadScorerData(code), loadTeamLogos()]);
+  return data ? toSnapshot(data, logos) : null;
 }

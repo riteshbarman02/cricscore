@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
+import { Avatar } from "@/components/ui/avatar";
 import { InfoCard } from "@/components/ui/info-card";
 import { RangeFilter } from "@/components/ui/range-filter";
 import { StatTile } from "@/components/ui/stat-tile";
@@ -39,13 +40,16 @@ export async function PlayerStats({ params, searchParams }: Props) {
 
   return (
     <div className="grid gap-5">
-      <div className="grid gap-3">
-        <span className="kicker">{player.role}</span>
-        <h1 className="font-serif text-[clamp(2.2rem,9vw,3.6rem)] leading-[1.04] tracking-[-0.02em]">{player.name}</h1>
-        <p className="text-sm text-muted">
-          Rating {player.rating}
-          {player.isActive ? "" : " · archived"}
-        </p>
+      <div className="flex items-center gap-4">
+        <Avatar src={player.photoUrl} name={player.name} size={92} className="ring-2 ring-white/30" />
+        <div className="grid min-w-0 gap-1.5">
+          <span className="kicker">{player.role}</span>
+          <h1 className="display-title-sm truncate">{player.name}</h1>
+          <p className="text-sm text-muted">
+            Rating {player.rating}
+            {player.isActive ? "" : " · archived"}
+          </p>
+        </div>
       </div>
 
       <RangeFilter path={`/players/${id}`} current={range} />

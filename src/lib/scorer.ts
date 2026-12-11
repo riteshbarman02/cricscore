@@ -9,7 +9,7 @@ import type { BallInput, Entry, InningsState, Rules } from "@/lib/scoring/types"
 import { readScorerToken, scorerCookieName } from "@/lib/scorer-session";
 import { serviceClient } from "@/lib/supabase/server";
 
-export type PlayerRef = { id: string; name: string };
+export type PlayerRef = { id: string; name: string; photoUrl: string | null };
 export type TeamInfo = { id: string; name: string; color: string; players: PlayerRef[] };
 
 export type InningsData = {
@@ -57,7 +57,7 @@ export async function loadScorerData(code: string): Promise<ScorerData | null> {
   const [teamPlayers, inningsRows] = await Promise.all([
     db
       .from("team_players")
-      .select("team_id, players(id, name)")
+      .select("team_id, players(id, name, photo_url)")
       .in("team_id", [match.teamA.id, match.teamB.id]),
     db
       .from("innings")
@@ -72,8 +72,8 @@ export async function loadScorerData(code: string): Promise<ScorerData | null> {
     [match.teamA.id]: { ...match.teamA, players: [] },
     [match.teamB.id]: { ...match.teamB, players: [] },
   };
-  for (const row of (teamPlayers.data ?? []) as unknown as { team_id: string; players: PlayerRef }[]) {
-    teams[row.team_id]?.players.push({ id: row.players.id, name: row.players.name });
+  for (const row of (teamPlayers.data ?? []) as unknown as { team_id: string; players: { id: string; name: string; photo_url: string | null } }[]) {
+    teams[row.team_id]?.players.push({ id: row.players.id, name: row.players.name, photoUrl: row.players.photo_url });
   }
   for (const team of Object.values(teams)) team.players.sort((a, b) => a.name.localeCompare(b.name));
 

@@ -1,35 +1,37 @@
 @import "tailwindcss";
 
-/* Eigen ("blueprint") theme: navy, cyan accent, faint grid, dashed frames. Dark is the default and only mode. */
+/* Deep green surfaces with Google Material green as the primary colour, in iOS-style glass. Dark is the default and only mode. */
 :root,
 [data-theme="blueprint"] {
-  --navy-950: #07122a;
-  --navy-900: #0b1b36;
-  --navy-800: #102548;
-  --navy-700: #17325d;
+  --forest-950: #051109;
+  --forest-900: #0a2014;
+  --forest-800: #0f2b1b;
+  --forest-700: #163b26;
   --cyan: #2fb8f0;
   --cyan-strong: #5fd0ff;
+  --primary: #4caf50; /* Material Green 500: the primary colour for active states and highlights */
+  --primary-strong: #66bb6a; /* Material Green 400: buttons */
   --cream: #f4efe6;
   --amber: #f6b04a;
   --red: #e5484d;
   --green: #3ecf8e;
 
-  --bg: #0c1d3b;
-  --bg-elev: rgba(16, 37, 72, 0.72);
-  --bg-solid: #102548;
-  --input-bg: rgba(7, 18, 42, 0.6);
-  --fg: #f4f6fb;
-  --fg-muted: #a9b8d0;
-  --fg-faint: #6f84a6;
-  --line: rgba(150, 185, 235, 0.22);
-  --line-strong: rgba(170, 200, 245, 0.42);
-  --accent: var(--cyan);
-  --accent-fg: #07122a;
-  --btn-bg: var(--cream);
-  --btn-fg: #0b1b36;
-  --card-radius: 6px;
-  --grid-minor: rgba(130, 170, 230, 0.03);
-  --grid-major: rgba(130, 170, 230, 0.06);
+  --bg: #0b2316;
+  --bg-elev: rgba(255, 255, 255, 0.08);
+  --bg-solid: #11301f;
+  --input-bg: rgba(255, 255, 255, 0.07);
+  --fg: #f1f8f2;
+  --fg-muted: #a8c5ae;
+  --fg-faint: #6f927a;
+  --line: rgba(255, 255, 255, 0.14);
+  --line-strong: rgba(255, 255, 255, 0.28);
+  --accent: var(--primary);
+  --accent-fg: #04210b;
+  --btn-bg: var(--primary-strong);
+  --btn-fg: #04210b;
+  --card-radius: 24px;
+  --grid-minor: rgba(130, 210, 150, 0.015);
+  --grid-major: rgba(130, 210, 150, 0.035);
   --shadow: 0 20px 50px -20px rgba(0, 0, 0, 0.55);
   color-scheme: dark;
 }
@@ -67,7 +69,12 @@
   body {
     margin: 0;
     min-height: 100vh;
-    background: radial-gradient(ellipse 120% 80% at 70% 0, #14305e 0, var(--bg) 55%, #081631 100%) fixed;
+    background:
+    radial-gradient(55% 42% at 12% -4%, rgba(76, 175, 80, 0.30), transparent 62%),
+    radial-gradient(48% 40% at 100% 6%, rgba(46, 125, 50, 0.30), transparent 62%),
+    radial-gradient(46% 38% at 88% 100%, rgba(246, 176, 74, 0.17), transparent 62%),
+    radial-gradient(40% 34% at 0% 78%, rgba(102, 187, 106, 0.12), transparent 62%),
+    linear-gradient(180deg, #0a2014 0%, #061209 100%) fixed;
     color: var(--fg);
     font-family: var(--font-sans);
     font-size: 16px;
@@ -102,33 +109,68 @@
 }
 
 @layer components {
-  /* Dashed card with "+" corner marks */
+  /* iOS-style glass: a translucent layer that blurs and saturates what is behind it, with a bright top edge */
   .frame {
     position: relative;
-    background: var(--bg-elev);
-    border: 1px dashed var(--line-strong);
     border-radius: var(--card-radius);
-    box-shadow: var(--shadow);
-    -webkit-backdrop-filter: blur(6px);
-    backdrop-filter: blur(6px);
+    background: linear-gradient(160deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.05) 62%);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.3),
+      inset 0 -24px 34px -24px rgba(0, 0, 0, 0.42),
+      inset 0 0 28px rgba(255, 255, 255, 0.045),
+      0 24px 48px -26px rgba(2, 8, 24, 0.75);
+    -webkit-backdrop-filter: blur(26px) saturate(170%);
+    backdrop-filter: blur(26px) saturate(170%);
   }
-  .frame::before,
-  .frame::after {
-    content: "+";
-    position: absolute;
-    font-family: var(--font-mono);
-    font-size: 14px;
-    line-height: 1;
-    color: var(--fg-faint);
-    pointer-events: none;
+
+  /* The darker glass of the scoreboard cards */
+  .glass-dark {
+    position: relative;
+    border-radius: 28px;
+    background: linear-gradient(165deg, rgba(16, 46, 28, 0.82), rgba(7, 24, 14, 0.7));
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.22),
+      inset 0 -28px 38px -24px rgba(0, 0, 0, 0.55),
+      inset 0 0 32px rgba(255, 255, 255, 0.04),
+      0 28px 56px -28px rgba(2, 8, 24, 0.85);
+    -webkit-backdrop-filter: blur(30px) saturate(160%);
+    backdrop-filter: blur(30px) saturate(160%);
   }
-  .frame::before {
-    top: -8px;
-    left: -5px;
+
+  /* The lighter strip under a scoreboard card */
+  .glass-foot {
+    border-radius: 0 0 28px 28px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-top: 0;
+    box-shadow: inset 0 14px 16px -10px rgba(0, 0, 0, 0.45), inset 0 -1px 0 rgba(255, 255, 255, 0.06);
+    -webkit-backdrop-filter: blur(20px);
+    backdrop-filter: blur(20px);
   }
-  .frame::after {
-    bottom: -8px;
-    right: -5px;
+
+  /* A floating glass bar (the header and the tab bar) */
+  .glass-bar {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.06));
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 16px 40px -18px rgba(2, 8, 24, 0.8);
+    -webkit-backdrop-filter: blur(28px) saturate(180%);
+    backdrop-filter: blur(28px) saturate(180%);
+  }
+
+  /* Page titles: sized with plain CSS so they cannot silently drop out of the generated stylesheet */
+  .display-title {
+    font-size: clamp(2rem, 8vw, 3.2rem);
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    font-weight: 800;
+  }
+  .display-title-sm {
+    font-size: clamp(1.8rem, 7vw, 2.9rem);
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    font-weight: 800;
   }
 
   /* Small mono label with a glowing dot */

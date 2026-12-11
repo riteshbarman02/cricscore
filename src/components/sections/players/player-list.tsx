@@ -10,7 +10,7 @@ export async function PlayerList() {
   const admin = await isAdmin();
   const { data, error } = await serviceClient()
     .from("players")
-    .select("id, name, nickname, role, skill_rating, batting_style, bowling_style, is_active")
+    .select("id, name, nickname, role, skill_rating, batting_style, bowling_style, is_active, photo_url")
     .order("is_active", { ascending: false })
     .order("name");
 
