@@ -6,6 +6,7 @@ import { deriveView, diffEvents } from "@/lib/live-view";
 import type { LiveEvent } from "@/lib/scoring/live-events";
 import { AnimationLayer } from "./animation-layer";
 import { CommentaryTab } from "./commentary-tab";
+import { GraphsTab } from "./graphs-tab";
 import { LiveTab } from "./live-tab";
 import { ScorecardTab } from "./scorecard-tab";
 import { TeamsTab } from "./teams-tab";
@@ -15,6 +16,7 @@ const TABS = [
   { id: "live", label: "Live" },
   { id: "scorecard", label: "Scorecard" },
   { id: "commentary", label: "Commentary" },
+  { id: "graphs", label: "Graphs" },
   { id: "teams", label: "Teams" },
 ] as const;
 
@@ -53,7 +55,7 @@ export function LiveView({ initial }: { initial: LiveSnapshot }) {
   const done = useCallback(() => setQueue((current) => current.slice(1)), []);
 
   return (
-    <div className="grid gap-4">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-4">
       <AnimationLayer queue={queue} onDone={done} sound={sound} />
 
       <div className="flex items-center justify-between gap-3 font-mono text-[0.7rem] uppercase tracking-[0.12em]">
@@ -74,7 +76,7 @@ export function LiveView({ initial }: { initial: LiveSnapshot }) {
         </button>
       </div>
 
-      <div role="tablist" aria-label="Match views" className="sticky top-16 z-40 -mx-4 flex gap-1 border-b border-border bg-background/85 px-4 py-2 backdrop-blur-md sm:mx-0 sm:rounded-md sm:border">
+      <div role="tablist" aria-label="Match views" className="sticky top-16 z-40 -mx-4 flex gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden border-b border-border bg-background/85 px-4 py-2 backdrop-blur-md sm:mx-0 sm:rounded-md sm:border">
         {TABS.map((item) => (
           <button
             key={item.id}
@@ -82,7 +84,7 @@ export function LiveView({ initial }: { initial: LiveSnapshot }) {
             role="tab"
             aria-selected={tab === item.id}
             onClick={() => setTab(item.id)}
-            className={`min-h-11 flex-1 rounded-md border px-2 text-sm font-semibold transition ${
+            className={`min-h-11 flex-1 whitespace-nowrap rounded-md border px-3 text-sm font-semibold transition ${
               tab === item.id ? "border-accent/60 text-accent" : "border-transparent text-muted hover:text-foreground"
             }`}
           >
@@ -95,6 +97,7 @@ export function LiveView({ initial }: { initial: LiveSnapshot }) {
         {tab === "live" ? <LiveTab snapshot={snapshot} view={view} /> : null}
         {tab === "scorecard" ? <ScorecardTab view={view} /> : null}
         {tab === "commentary" ? <CommentaryTab view={view} /> : null}
+        {tab === "graphs" ? <GraphsTab view={view} /> : null}
         {tab === "teams" ? <TeamsTab snapshot={snapshot} /> : null}
       </div>
     </div>

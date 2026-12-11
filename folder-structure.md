@@ -48,9 +48,10 @@ src/
 │                        this-week.ts (loads match day, attendance, teams), team-history.ts,
 │                        match.ts (loads matches), match-code.ts (public code, PIN), match-settings.ts (rules validation),
 │                        scorer.ts (loads a match's innings, scorer lock, writes), scorer-session.ts (scorer cookie), scorer-view.ts,
-│                        live.ts + live-types.ts (public match snapshot), live-view.ts (snapshot to scores, animation diff)
+│                        live.ts + live-types.ts (public match snapshot), live-view.ts (snapshot to scores, animation diff),
+│                        chart-color.ts (team colour to chart colour), chart-scale.ts (axis ticks)
 │   ├── supabase/        server.ts (service-role client, server only), browser.ts (read-only anon client for Realtime)
-│   └── scoring/         engine.ts (pure scoring engine), entries.ts (database rows to engine entries), replay.ts, scorecard.ts, commentary.ts, live-events.ts, match-rules.ts, types.ts; tests sit beside the code
+│   └── scoring/         engine.ts (pure scoring engine), entries.ts (database rows to engine entries), replay.ts, scorecard.ts, commentary.ts, live-events.ts, charts.ts (per-over and per-ball chart data), match-rules.ts, types.ts; tests sit beside the code
 └── styles/              globals.css (Eigen theme variables, grid background, .frame/.kicker/.chip/.badge)
 ```
 
@@ -69,7 +70,7 @@ There is no `vendors/ui/` yet. Create it when shadcn/ui is added, and set the
 | `/this-week` | `page/this-week` | `this-week/team-shuffle` (uses `match-day-form`, `attendance-form`, `team-builder`, `confirmed-teams`) |
 | `/matches` | `page/matches` | `matches/match-history` |
 | `/matches/new` | `page/new-match` | `new-match/match-wizard` (uses `wizard-client`, `toss-coin`, `match-share`) |
-| `/m/[code]` | `page/live-match` | `live-match/live-score` (loads the snapshot, then `live-view` with the `live`, `scorecard`, `commentary` and `teams` tabs and the animation layer) |
+| `/m/[code]` | `page/live-match` | `live-match/live-score` (loads the snapshot, then `live-view` with the `live`, `scorecard`, `commentary`, `graphs` and `teams` tabs and the animation layer) |
 | `/m/[code]/score` | `page/scorer` | `scorer/scorer-gate` (PIN screen or the scorer app: `setup-innings`, `scoring-panel`, innings break and result in `scorer-app`) |
 | `/leaderboards` | `page/leaderboards` | `leaderboards/leaderboard-tables` |
 | `/admin/login` | `page/admin-login` | `admin-login/admin-login-form` |
@@ -92,6 +93,7 @@ There is no `vendors/ui/` yet. Create it when shadcn/ui is added, and set the
 - Base element styles (`a`, `body`) live in `@layer base`. Unlayered CSS would beat Tailwind utilities and silently change link colours.
 - A client component that calls `usePathname()` must sit inside `<Suspense>` (see `site-header.tsx`), or dynamic routes fail to build.
 - Live page: the server sends a snapshot of every ball and event (nothing private). The browser recomputes the score from it with the same engine. Supabase Realtime (the read-only anon key, tables `balls`, `match_events`, `innings`, `matches`) only says "something changed"; the page then re-reads the snapshot through the `getLiveSnapshot` action, so undo and missed messages heal themselves. If Realtime is down it polls every 5 seconds. Animations come from diffing the previous and new snapshot (`diffEvents`) and are skipped while the tab is hidden.
+- Charts (`graphs-tab`, `line-chart`, `manhattan-chart`, `chart-frame`) are plain SVG, drawn at the measured width so text never scales, with no charting library. They follow the dataviz rules: one baseline, bars at most 24px with a 4px rounded top, 2px lines, 8px markers with a 2px surface ring, hairline grid, a crosshair or per-bar tooltip, keyboard arrows, and a Table twin for every chart. A team's chart colour is its team colour with lightness clamped into the dark-mode band (`chart-color.ts`); the cyan and amber defaults were checked with the skill's `validate_palette.js` (all checks pass). Chart grids use `grid-cols-[minmax(0,1fr)]` so a chart can never widen the page.
 - Scoring: only the balls and events are stored. Every scoring action re-loads the innings, has `lib/scoring/engine.ts` validate the ball, writes it, then `syncAfterChange` closes or reopens the innings and sets the match status and result. Undo deletes the newest ball or event (never the openers).
 - Scorer lock: entering the PIN (or "Score as admin") stores a new session id in `match_secrets.scorer_session_id` and sets a signed per-match cookie. Any other device holding an older session is rejected by the server and shows the PIN screen. A duplicate tap is stopped by the unique `(innings_id, seq)` constraint.
 - Retiring a batter and timed out are not offered in the wicket sheet yet, because the engine would count them as a delivery.
