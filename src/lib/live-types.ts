@@ -20,6 +20,7 @@ export type LiveSnapshot = {
   code: string;
   status: LiveStatus;
   resultText: string | null;
+  potmName: string | null;
   tossText: string | null;
   ballType: string;
   notes: string;

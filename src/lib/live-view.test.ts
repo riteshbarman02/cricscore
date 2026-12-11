@@ -14,6 +14,7 @@ const base = (innings: LiveSnapshot["innings"], status: LiveSnapshot["status"] =
   code: "TESTCDE2",
   status,
   resultText,
+  potmName: null,
   tossText: null,
   ballType: "tennis",
   notes: "",

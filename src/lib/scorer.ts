@@ -4,6 +4,7 @@ import { loadMatchByCode, type MatchSummary } from "@/lib/match";
 import { computeInnings, matchResult } from "@/lib/scoring/engine";
 import { rulesFor } from "@/lib/scoring/match-rules";
 import { nextSeq, rowsToEntries, type BallRow, type EventRow } from "@/lib/scoring/entries";
+import { matchPlayers, playerOfTheMatch } from "@/lib/stats";
 import type { BallInput, Entry, InningsState, Rules } from "@/lib/scoring/types";
 import { readScorerToken, scorerCookieName } from "@/lib/scorer-session";
 import { serviceClient } from "@/lib/supabase/server";
@@ -180,7 +181,7 @@ export async function syncAfterChange(code: string): Promise<ScorerData | null> 
   const data = await loadScorerData(code);
   if (!data || !data.current) return data;
   const db = serviceClient();
-  const { match, current } = data;
+  const { match, current, teams } = data;
 
   const shouldBeClosed = current.hasOpeners && current.state.isOver;
   if (current.isClosed !== shouldBeClosed) {
@@ -190,6 +191,7 @@ export async function syncAfterChange(code: string): Promise<ScorerData | null> 
   let status: MatchSummary["status"] = match.status;
   let resultText: string | null = match.resultText;
   let winnerTeamId: string | null = null;
+  let potmId: string | null = null;
 
   if (data.phase === "scoring") status = "live";
   else if (data.phase === "break") status = "innings_break";
@@ -200,11 +202,21 @@ export async function syncAfterChange(code: string): Promise<ScorerData | null> 
     status = "completed";
     resultText = result.text;
     winnerTeamId = result.winner === "first" ? first.battingTeamId : result.winner === "second" ? second.battingTeamId : null;
+    potmId = playerOfTheMatch(
+      matchPlayers({
+        id: match.id,
+        date: "",
+        winnerTeamId,
+        teams: Object.fromEntries(Object.values(teams).map((team) => [team.id, team.players.map((p) => p.id)])),
+        innings: data.innings.map((i) => ({ battingTeamId: i.battingTeamId, bowlingTeamId: i.bowlingTeamId, entries: i.entries, rules: i.rules, target: i.target })),
+      }),
+      winnerTeamId,
+    );
   }
   if (data.phase !== "done") resultText = null;
 
-  if (status !== match.status || resultText !== match.resultText) {
-    fail((await db.from("matches").update({ status, result_text: resultText, winner_team_id: winnerTeamId }).eq("id", match.id)).error);
+  if (status !== match.status || resultText !== match.resultText || potmId !== match.potmId) {
+    fail((await db.from("matches").update({ status, result_text: resultText, winner_team_id: winnerTeamId, potm_player_id: potmId }).eq("id", match.id)).error);
   }
   return loadScorerData(code);
 }

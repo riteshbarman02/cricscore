@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useCallback, useState } from "react";
 import { setPlayerActive, updatePlayer } from "@/app/players/actions";
 import { Button } from "@/components/ui/button";
@@ -28,7 +29,9 @@ export function PlayerRow({ player, isAdmin }: { player: Player; isAdmin: boolea
     <li className={`flex flex-wrap items-center justify-between gap-2 rounded-md border border-border bg-card px-3 py-2 ${player.is_active ? "" : "opacity-60"}`}>
       <div>
         <p className="font-medium">
-          {player.name}
+          <Link href={`/players/${player.id}`} className="hover:text-accent">
+            {player.name}
+          </Link>
           {player.nickname ? <span className="ml-2 text-sm font-normal text-muted">&ldquo;{player.nickname}&rdquo;</span> : null}
         </p>
         <p className="text-sm text-muted">

@@ -11,6 +11,7 @@ function toSnapshot(data: ScorerData): LiveSnapshot {
     code: match.publicCode,
     status: match.status,
     resultText: match.resultText,
+    potmName: match.potmId ? ([...a.players, ...b.players].find((p) => p.id === match.potmId)?.name ?? null) : null,
     tossText: match.tossDecision ? `${tossWinner.name} won the toss and chose to ${match.tossDecision} first.` : null,
     ballType: match.ballType,
     notes: match.notes,

@@ -87,6 +87,11 @@ export function LiveTab({ snapshot, view }: { snapshot: LiveSnapshot; view: Deri
         </div>
 
         {snapshot.resultText ? <p className="text-center font-serif text-2xl text-accent">{snapshot.resultText}</p> : null}
+        {snapshot.potmName ? (
+          <p className="text-center text-sm text-muted">
+            Player of the Match: <strong className="text-foreground">{snapshot.potmName}</strong>
+          </p>
+        ) : null}
 
         {current && state && snapshot.status !== "completed" ? (
           <div className="grid gap-1 border-t border-dashed border-border pt-3 text-center text-sm text-muted">

@@ -19,6 +19,7 @@ export type MatchSummary = {
   tossWinnerId: string | null;
   tossDecision: "bat" | "bowl" | null;
   resultText: string | null;
+  potmId: string | null;
   createdAt: string;
   teamA: MatchTeam;
   teamB: MatchTeam;
@@ -35,13 +36,14 @@ type Row = {
   toss_winner_id: string | null;
   toss_decision: "bat" | "bowl" | null;
   result_text: string | null;
+  potm_player_id: string | null;
   created_at: string;
   team_a: MatchTeam;
   team_b: MatchTeam;
 };
 
 const columns =
-  "id, public_code, status, overs, players_per_side, ball_type, rules, toss_winner_id, toss_decision, result_text, created_at, " +
+  "id, public_code, status, overs, players_per_side, ball_type, rules, toss_winner_id, toss_decision, result_text, potm_player_id, created_at, " +
   "team_a:teams!matches_team_a_id_fkey(id, name, color), team_b:teams!matches_team_b_id_fkey(id, name, color)";
 
 function toSummary(row: Row): MatchSummary {
@@ -63,6 +65,7 @@ function toSummary(row: Row): MatchSummary {
     tossWinnerId: row.toss_winner_id,
     tossDecision: row.toss_decision,
     resultText: row.result_text,
+    potmId: row.potm_player_id,
     createdAt: row.created_at,
     teamA: row.team_a,
     teamB: row.team_b,
