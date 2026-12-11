@@ -1,0 +1,25 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "api",
+      "runtimeExecutable": "powershell",
+      "runtimeArgs": [
+        "-NoProfile",
+        "-Command",
+        "Set-Location apps/api; .\\.venv\\Scripts\\python.exe -m alembic upgrade head; .\\.venv\\Scripts\\python.exe -m uvicorn app.main:app --port 8000"
+      ],
+      "port": 8000
+    },
+    {
+      "name": "web",
+      "runtimeExecutable": "powershell",
+      "runtimeArgs": [
+        "-NoProfile",
+        "-Command",
+        "$env:Path += ';C:\\Program Files\\nodejs;' + $env:APPDATA + '\\npm'; Set-Location apps/web; node node_modules/next/dist/bin/next dev -p 3000"
+      ],
+      "port": 3000
+    }
+  ]
+}
