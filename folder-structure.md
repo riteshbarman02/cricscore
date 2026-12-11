@@ -44,7 +44,8 @@ src/
 │   ├── layout/          site-header.tsx, site-footer.tsx
 │   └── ui/              button.tsx, field.tsx, info-card.tsx, page-heading.tsx
 ├── lib/                 site.ts (site name, URL, nav links), shuffle.ts (weekly team shuffle),
-│                        session.ts + admin-password.ts + admin-auth.ts (admin login), players.ts, rate-limit.ts
+│                        session.ts + admin-password.ts + admin-auth.ts (admin login), players.ts, rate-limit.ts,
+│                        this-week.ts (loads match day, attendance, teams), team-history.ts
 │   ├── supabase/        server.ts (service-role client, server only)
 │   └── scoring/         engine.ts (pure scoring engine), types.ts; tests sit beside the code
 └── styles/              globals.css (Tailwind import and green theme variables)
@@ -62,7 +63,7 @@ There is no `vendors/ui/` yet. Create it when shadcn/ui is added, and set the
 |-----|----------------|--------------------|
 | `/` | `page/home` | `home/live-banner` |
 | `/players` | `page/players` | `players/player-list` |
-| `/this-week` | `page/this-week` | `this-week/team-shuffle` |
+| `/this-week` | `page/this-week` | `this-week/team-shuffle` (uses `match-day-form`, `attendance-form`, `team-builder`, `confirmed-teams`) |
 | `/matches` | `page/matches` | `matches/match-history` |
 | `/matches/new` | `page/new-match` | `new-match/match-wizard` |
 | `/m/[code]` | `page/live-match` | `live-match/live-score` |
@@ -85,8 +86,10 @@ There is no `vendors/ui/` yet. Create it when shadcn/ui is added, and set the
 
 - Folder names are lowercase with hyphens, at most three levels below `src/`.
 - `/m/[code]/score` is four folders below `src/`, which breaks the three-level rule. It is an accepted exception: the scorer URL comes from the plan and is printed in QR codes. `check-structure.mjs` will keep reporting it.
-- Sections other than `players/` and `admin-login/` are still placeholders that describe what the plan puts there.
+- Sections other than `players/`, `this-week/` and `admin-login/` are still placeholders that describe what the plan puts there.
 - Admin access: `lib/admin-auth.ts` (`isAdmin`, `requireAdmin`) reads a signed httpOnly cookie. Every server action must call `isAdmin()` itself; hiding a button is not protection.
+- Forms that must keep their state after saving (such as attendance) submit by hand with `startTransition`; a `<form action>` is reset by React after it runs.
+- Teams are side A (colour `#15803d`) and side B (`#1d4ed8`); `lib/this-week.ts` orders by colour so the sides stay stable.
 - Database writes use the service-role client in `lib/supabase/server.ts` and must stay in server code (`import "server-only"`).
 - `cacheComponents` is on in `next.config.ts`. Reading `params` (or cookies, headers, fetches) outside a `<Suspense>` fails the build, so `app/m/[code]/` routes wrap it.
 - `eslint` is pinned to `^9` because `eslint@10` could not be installed from the npm registry.
