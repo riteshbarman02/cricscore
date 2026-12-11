@@ -70,7 +70,7 @@ export function TeamBuilder({ matchDayId, attendees, history, initial }: TeamBui
         <>
           <div className="grid gap-4 md:grid-cols-2">
             {sides.map((side) => (
-              <section key={side.key} className="rounded-lg border border-border bg-card p-3">
+              <section key={side.key} className="frame p-4">
                 <Field label="Team name">
                   <input
                     name={side.key === "a" ? "nameA" : "nameB"}
@@ -107,7 +107,7 @@ export function TeamBuilder({ matchDayId, attendees, history, initial }: TeamBui
           <p className="text-sm text-muted">
             Rating gap: {Math.abs(total(teams.a) - total(teams.b))}. The highest-rated player on each side becomes captain.
           </p>
-          {state.error ? <p className="text-sm text-red-600">{state.error}</p> : null}
+          {state.error ? <p className="text-sm text-danger">{state.error}</p> : null}
           {state.saved ? <p className="text-sm text-accent">Teams confirmed.</p> : null}
           <Button type="submit" disabled={pending}>
             {pending ? "Saving..." : "Confirm teams"}

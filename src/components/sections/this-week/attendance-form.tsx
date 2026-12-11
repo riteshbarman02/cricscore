@@ -52,14 +52,14 @@ export function AttendanceForm({ matchDayId, players, presentIds }: AttendanceFo
       <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
         {players.map((player) => (
           <li key={player.id}>
-            <label className="flex cursor-pointer items-center gap-2 rounded-md border border-border bg-card px-3 py-2 text-sm">
+            <label className="flex min-h-11 cursor-pointer items-center gap-2 rounded-md border border-border bg-card px-3 py-2 text-sm">
               <input
                 type="checkbox"
                 name="present"
                 value={player.id}
                 checked={present.has(player.id)}
                 onChange={() => toggle(player.id)}
-                className="size-4 accent-[var(--accent)]"
+                className="size-5 accent-[var(--accent)]"
               />
               <span className="font-medium">{player.name}</span>
               <span className="text-muted">
@@ -69,7 +69,7 @@ export function AttendanceForm({ matchDayId, players, presentIds }: AttendanceFo
           </li>
         ))}
       </ul>
-      {state.error ? <p className="text-sm text-red-600">{state.error}</p> : null}
+      {state.error ? <p className="text-sm text-danger">{state.error}</p> : null}
       {state.saved ? <p className="text-sm text-accent">Attendance saved.</p> : null}
       <Button type="submit" disabled={pending}>
         {pending ? "Saving..." : "Save attendance"}

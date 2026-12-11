@@ -72,7 +72,7 @@ export async function loadThisWeek(): Promise<ThisWeekData> {
 
   const teams: ConfirmedTeam[] = rows
     .filter((t) => t.match_day_id === matchDay.id)
-    // Side A is saved with the first colour, so ordering by colour keeps A and B stable across reloads.
+    // Side A is saved with the first colour (cyan, then amber), so ordering by colour keeps A and B stable across reloads.
     .sort((a, b) => a.color.localeCompare(b.color))
     .map((t) => ({
       id: t.id,

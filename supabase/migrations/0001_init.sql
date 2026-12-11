@@ -46,7 +46,7 @@ create table teams (
   id uuid primary key default gen_random_uuid(),
   match_day_id uuid not null references match_days (id) on delete cascade,
   name text not null,
-  color text not null default '#15803d',
+  color text not null default '#2fb8f0',
   captain_id uuid references players (id) on delete set null,
   rating_total numeric(6, 1) not null default 0
 );

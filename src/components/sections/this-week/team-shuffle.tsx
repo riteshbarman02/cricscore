@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { InfoCard } from "@/components/ui/info-card";
 import { isAdmin } from "@/lib/admin-auth";
 import { loadThisWeek } from "@/lib/this-week";
@@ -41,7 +42,17 @@ export async function TeamShuffle() {
 
       {teams.length > 0 ? (
         <section>
-          <h2 className="mb-2 font-medium">Teams</h2>
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+            <h2 className="font-serif text-2xl">Teams</h2>
+            {admin && teams.length === 2 ? (
+              <Link
+                href="/matches/new"
+                className="inline-flex min-h-11 items-center rounded-md border border-transparent bg-[var(--btn-bg)] px-4 py-2 text-[0.95rem] font-semibold text-[var(--btn-fg)]"
+              >
+                Create match
+              </Link>
+            ) : null}
+          </div>
           <ConfirmedTeams teams={teams} players={players} />
         </section>
       ) : (

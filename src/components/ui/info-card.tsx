@@ -7,9 +7,9 @@ type InfoCardProps = {
 
 export function InfoCard({ title, children }: InfoCardProps) {
   return (
-    <section className="rounded-lg border border-border bg-card p-4">
-      <h2 className="mb-2 font-medium">{title}</h2>
-      <div className="text-sm text-muted">{children}</div>
+    <section className="frame p-4 sm:p-6">
+      <h2 className="mb-3 font-serif text-2xl leading-tight">{title}</h2>
+      <div className="text-[0.95rem] text-muted">{children}</div>
     </section>
   );
 }

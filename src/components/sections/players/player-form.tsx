@@ -74,7 +74,7 @@ export function PlayerForm({ action, player, submitLabel, onSaved, onCancel }: P
           </select>
         </Field>
       </div>
-      {state.error ? <p className="text-sm text-red-600">{state.error}</p> : null}
+      {state.error ? <p className="text-sm text-danger">{state.error}</p> : null}
       <div className="flex gap-2">
         <Button type="submit" disabled={pending}>
           {pending ? "Saving..." : submitLabel}

@@ -9,7 +9,7 @@ export function AdminLoginForm() {
   const [state, formAction, pending] = useActionState<LoginState, FormData>(login, {});
 
   return (
-    <form action={formAction} className="max-w-sm space-y-3 rounded-lg border border-border bg-card p-4">
+    <form action={formAction} className="frame max-w-sm space-y-4 p-5">
       <Field label="Admin password">
         <input
           name="password"
@@ -20,7 +20,7 @@ export function AdminLoginForm() {
           className={inputClass}
         />
       </Field>
-      {state.error ? <p className="text-sm text-red-600">{state.error}</p> : null}
+      {state.error ? <p className="text-sm text-danger">{state.error}</p> : null}
       <Button type="submit" disabled={pending}>
         {pending ? "Checking..." : "Log in"}
       </Button>

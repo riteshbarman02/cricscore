@@ -6,14 +6,14 @@ export async function AdminLink() {
   if (await isAdmin()) {
     return (
       <form action={logout} className="inline">
-        <button type="submit" className="hover:text-foreground">
+        <button type="submit" className="min-h-11 uppercase tracking-[0.12em] hover:text-foreground">
           Log out
         </button>
       </form>
     );
   }
   return (
-    <Link href="/admin/login" className="hover:text-foreground">
+    <Link href="/admin/login" className="inline-flex min-h-11 items-center hover:text-foreground">
       Admin
     </Link>
   );

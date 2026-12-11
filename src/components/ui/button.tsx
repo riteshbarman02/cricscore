@@ -5,14 +5,15 @@ type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
 };
 
 const styles = {
-  primary: "bg-accent text-accent-foreground hover:opacity-90",
-  ghost: "border border-border bg-card text-foreground hover:bg-background",
+  primary: "border-transparent bg-[var(--btn-bg)] text-[var(--btn-fg)] hover:-translate-y-0.5 hover:shadow-[0_10px_24px_-12px_var(--accent)]",
+  ghost: "border-border-strong bg-transparent text-foreground hover:border-accent",
 };
 
+/** 44px minimum height: comfortable to hit with a thumb. */
 export function Button({ variant = "primary", className = "", ...props }: ButtonProps) {
   return (
     <button
-      className={`rounded-md px-3 py-1.5 text-sm font-medium disabled:opacity-60 ${styles[variant]} ${className}`}
+      className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-md border px-4 py-2 text-[0.95rem] font-semibold transition disabled:pointer-events-none disabled:opacity-60 ${styles[variant]} ${className}`}
       {...props}
     />
   );

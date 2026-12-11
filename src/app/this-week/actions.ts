@@ -65,7 +65,7 @@ const teamsSchema = z.object({
   teamB: z.array(z.string().uuid()).min(1, "Team B has no players"),
 });
 
-const colors = { A: "#15803d", B: "#1d4ed8" };
+const colors = { A: "#2fb8f0", B: "#f6b04a" };
 
 function parseIds(value: FormDataEntryValue | null): unknown {
   try {

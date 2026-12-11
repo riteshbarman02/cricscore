@@ -1,11 +1,14 @@
-import { PageHeading } from "@/components/ui/page-heading";
+import { Suspense } from "react";
 import { LiveScore } from "@/components/sections/live-match/live-score";
+import { PageHeading } from "@/components/ui/page-heading";
 
 export function LiveMatchPage({ code }: { code: string }) {
   return (
     <>
-      <PageHeading title="Live match" description="Public view for everyone who scans the QR code." />
-      <LiveScore code={code} />
+      <PageHeading kicker="Match centre" title="Match" description="Follow the match from your phone." />
+      <Suspense fallback={<p className="text-sm text-muted">Loading match...</p>}>
+        <LiveScore code={code} />
+      </Suspense>
     </>
   );
 }

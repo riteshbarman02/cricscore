@@ -1,11 +1,18 @@
-import { PageHeading } from "@/components/ui/page-heading";
+import { Suspense } from "react";
 import { MatchWizard } from "@/components/sections/new-match/match-wizard";
+import { PageHeading } from "@/components/ui/page-heading";
 
 export function NewMatchPage() {
   return (
     <>
-      <PageHeading title="New match" description="Teams, settings, toss and QR codes in under a minute." />
-      <MatchWizard />
+      <PageHeading
+        kicker="Match setup"
+        title="New match"
+        description="Teams, rules and toss in under a minute, then share the QR codes."
+      />
+      <Suspense fallback={<p className="text-sm text-muted">Loading...</p>}>
+        <MatchWizard />
+      </Suspense>
     </>
   );
 }

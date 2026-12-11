@@ -1,20 +1,30 @@
 import Link from "next/link";
-import { navLinks, siteName } from "@/lib/site";
+import { Suspense } from "react";
+import { siteName } from "@/lib/site";
+import { SiteNav } from "./site-nav";
+
+function BrandMark() {
+  return (
+    <span
+      aria-hidden
+      className="grid size-[34px] flex-none place-items-center rounded-[6px] border border-dashed border-border-strong font-mono text-[11px] font-semibold tracking-wider text-accent"
+    >
+      TC
+    </span>
+  );
+}
 
 export function SiteHeader() {
   return (
-    <header className="border-b border-border bg-card">
-      <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-3">
-        <Link href="/" className="font-semibold text-accent">
-          {siteName}
+    <header className="sticky top-0 z-50 border-b border-border bg-background/80 backdrop-blur-md">
+      <div className="relative mx-auto flex h-16 w-[min(1180px,100%-2rem)] items-center justify-between">
+        <Link href="/" className="inline-flex items-center gap-2.5 font-semibold">
+          <BrandMark />
+          <span className="leading-none">{siteName}</span>
         </Link>
-        <nav className="flex flex-wrap gap-4 text-sm">
-          {navLinks.map((link) => (
-            <Link key={link.href} href={link.href} className="text-muted hover:text-foreground">
-              {link.label}
-            </Link>
-          ))}
-        </nav>
+        <Suspense fallback={null}>
+          <SiteNav />
+        </Suspense>
       </div>
     </header>
   );
