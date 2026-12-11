@@ -11,13 +11,15 @@ Read `AGENTS.md` first.
 ```
 .
 ├── docs/                product plan (PLAN.md)
+├── supabase/            database migrations (run in the Supabase SQL editor)
 ├── src/                 all application code (import alias: @/ = src/)
 ├── AGENTS.md            rules for coding agents
 ├── .env.example         environment variables the app will need
 ├── eslint.config.mjs    lint rules
 ├── next.config.ts       Next.js settings (cache components on)
 ├── tsconfig.json        TypeScript settings and the @/ alias
-└── package.json         scripts: dev, build, start, lint
+├── vitest.config.mts    unit test settings
+└── package.json         scripts: dev, build, start, lint, test
 ```
 
 Generated, do not edit: `.next/`, `node_modules/`, `next-env.d.ts`.
@@ -41,7 +43,8 @@ src/
 │   ├── sections/        page sections (most content lives here)
 │   ├── layout/          site-header.tsx, site-footer.tsx
 │   └── ui/              info-card.tsx, page-heading.tsx
-├── lib/                 site.ts (site name, URL, nav links)
+├── lib/                 site.ts (site name, URL, nav links), shuffle.ts (weekly team shuffle)
+│   └── scoring/         engine.ts (pure scoring engine), types.ts; tests sit beside the code
 └── styles/              globals.css (Tailwind import and green theme variables)
 ```
 

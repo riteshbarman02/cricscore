@@ -3,7 +3,7 @@
 Read `folder-structure.md` before adding, moving or removing files.
 Read `docs/PLAN.md` for what the app should do.
 
-Commands: `npm install`, `npm run dev`, `npm run build`, `npm run lint`.
+Commands: `npm install`, `npm run dev`, `npm run build`, `npm run lint`, `npm test`.
 
 <!-- BEGIN:nextjs-agent-rules -->
 
