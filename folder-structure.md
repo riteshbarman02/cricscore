@@ -32,18 +32,20 @@ src/
 ├── app/                 routes (thin files) and root layout
 │   ├── layout.tsx       fonts, page title template, header, footer
 │   ├── page.tsx         /
-│   ├── admin/           /admin/login, /admin/settings
+│   ├── admin/           /admin/login (with login/logout actions), /admin/settings
 │   ├── leaderboards/    /leaderboards
 │   ├── m/[code]/        /m/<code> (live view), /m/<code>/score (scorer)
 │   ├── matches/         /matches, /matches/new
-│   ├── players/         /players
+│   ├── players/         /players (with add/edit/archive actions)
 │   └── this-week/       /this-week
 ├── components/
 │   ├── page/            one folder per route: stacks that page's sections
 │   ├── sections/        page sections (most content lives here)
 │   ├── layout/          site-header.tsx, site-footer.tsx
-│   └── ui/              info-card.tsx, page-heading.tsx
-├── lib/                 site.ts (site name, URL, nav links), shuffle.ts (weekly team shuffle)
+│   └── ui/              button.tsx, field.tsx, info-card.tsx, page-heading.tsx
+├── lib/                 site.ts (site name, URL, nav links), shuffle.ts (weekly team shuffle),
+│                        session.ts + admin-password.ts + admin-auth.ts (admin login), players.ts, rate-limit.ts
+│   ├── supabase/        server.ts (service-role client, server only)
 │   └── scoring/         engine.ts (pure scoring engine), types.ts; tests sit beside the code
 └── styles/              globals.css (Tailwind import and green theme variables)
 ```
@@ -83,7 +85,9 @@ There is no `vendors/ui/` yet. Create it when shadcn/ui is added, and set the
 
 - Folder names are lowercase with hyphens, at most three levels below `src/`.
 - `/m/[code]/score` is four folders below `src/`, which breaks the three-level rule. It is an accepted exception: the scorer URL comes from the plan and is printed in QR codes. `check-structure.mjs` will keep reporting it.
-- Every section is a placeholder that describes what the plan puts there. No data, auth or scoring exists yet.
+- Sections other than `players/` and `admin-login/` are still placeholders that describe what the plan puts there.
+- Admin access: `lib/admin-auth.ts` (`isAdmin`, `requireAdmin`) reads a signed httpOnly cookie. Every server action must call `isAdmin()` itself; hiding a button is not protection.
+- Database writes use the service-role client in `lib/supabase/server.ts` and must stay in server code (`import "server-only"`).
 - `cacheComponents` is on in `next.config.ts`. Reading `params` (or cookies, headers, fetches) outside a `<Suspense>` fails the build, so `app/m/[code]/` routes wrap it.
 - `eslint` is pinned to `^9` because `eslint@10` could not be installed from the npm registry.
 - The favicon is `src/app/favicon.ico`. `public/` does not exist yet.
