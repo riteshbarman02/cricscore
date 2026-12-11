@@ -147,6 +147,18 @@ describe("wickets", () => {
     expect(computeInnings(withRunOut, rules).wickets).toBe(1);
   });
 
+  it("shows a protected free-hit dismissal as a normal ball, not a wicket", () => {
+    seq = 0;
+    const s = computeInnings(
+      [openers, ball({ extraType: "no_ball", extraRuns: 1 }), ball({ wicket: { type: "bowled", dismissed: "a" } })],
+      rules,
+    );
+    expect(s.thisOver.map((c) => c.kind)).toEqual(["no_ball", "dot"]);
+    seq = 0;
+    const realWicket = computeInnings([openers, ball({ wicket: { type: "bowled", dismissed: "a" } })], rules);
+    expect(realWicket.thisOver.map((c) => c.kind)).toEqual(["wicket"]);
+  });
+
   it("ends the innings when all out", () => {
     seq = 0;
     const entries: Entry[] = [openers];

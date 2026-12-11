@@ -57,8 +57,9 @@ const bowlerLine = (s: InningsState, id: string): BowlerLine => {
 
 const maxWickets = (rules: Rules) => (rules.lastManStands ? rules.playersPerSide : rules.playersPerSide - 1);
 
-const chipFor = (ball: BallInput): Pick<BallChip, "kind" | "label"> => {
-  if (ball.wicket && !NOT_A_WICKET.includes(ball.wicket.type)) return { kind: "wicket", label: "W" };
+/** `fell` is whether a wicket actually fell: a bowled on a free hit is recorded but is not out. */
+const chipFor = (ball: BallInput, fell: boolean): Pick<BallChip, "kind" | "label"> => {
+  if (fell) return { kind: "wicket", label: "W" };
   if (ball.extraType === "wide") return { kind: "wide", label: ball.extraRuns > 1 ? `${ball.extraRuns}wd` : "wd" };
   if (ball.extraType === "no_ball") {
     const label = ball.runsBat > 0 ? `${ball.runsBat}nb` : "nb";
@@ -156,17 +157,17 @@ function applyBall(s: InningsState, entry: BallEntry, rules: Rules, overBowlerRu
   if (entry.extraType === "no_ball") bowler.noBalls += 1;
   if (legal) bowler.legalBalls += 1;
 
-  s.thisOver.push({ seq: entry.seq, ...chipFor(entry) });
-
   if (runsRan(entry, rules) % 2 === 1) swap(s);
 
   const freeHitBall = s.isFreeHit;
   s.isFreeHit = rules.freeHit && entry.extraType === "no_ball";
 
+  let fell = false;
   if (entry.wicket && !NOT_A_WICKET.includes(entry.wicket.type)) {
     const { type, dismissed } = entry.wicket;
     const protectedByFreeHit = freeHitBall && type !== "run_out" && type !== "obstructing";
     if (!protectedByFreeHit) {
+      fell = true;
       const line = batter(s, dismissed);
       line.out = true;
       line.howOut = type;
@@ -189,6 +190,8 @@ function applyBall(s: InningsState, entry: BallEntry, rules: Rules, overBowlerRu
     else if (s.nonStriker === dismissed) s.nonStriker = null;
     s.needsNewBatter = true;
   }
+
+  s.thisOver.push({ seq: entry.seq, ...chipFor(entry, fell) });
 
   if (legal) {
     s.legalBalls += 1;
