@@ -79,7 +79,7 @@ There is no `vendors/ui/` yet. Create it when shadcn/ui is added, and set the
 | `/this-week` | `page/this-week` | `this-week/team-shuffle` (uses `match-day-form`, `attendance-form`, `team-builder`, `confirmed-teams`) |
 | `/matches` | `page/matches` | `matches/match-history` |
 | `/matches/new` | `page/new-match` | `new-match/match-wizard` (uses `wizard-client`, `toss-coin`, `match-share`) |
-| `/m/[code]` | `page/live-match` | `live-match/live-score` (loads the snapshot, then `live-view` with the `live`, `scorecard`, `commentary`, `graphs` and `teams` tabs and the animation layer) |
+| `/m/[code]` | `page/live-match` | `live-match/live-score` (loads the snapshot, then `live-view` with the `live`, `scorecard`, `commentary`, `graphs` and `teams` tabs and the animation layer; `admin-panel` shows the admin the QR codes, a new-PIN button and delete-match under it) |
 | `/m/[code]/score` | `page/scorer` | `scorer/scorer-gate` (PIN screen or the scorer app: `setup-innings`, `scoring-panel`, innings break and result in `scorer-app`) |
 | `/leaderboards` | `page/leaderboards` | `leaderboards/leaderboard-tables` (a `leaderboard-card` for each table) |
 | `/players/[id]` | `page/player-profile` | `player-profile/player-stats` |
