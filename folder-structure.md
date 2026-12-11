@@ -34,7 +34,7 @@ src/
 │   ├── page.tsx         /
 │   ├── admin/           /admin/login (with login/logout actions), /admin/settings
 │   ├── leaderboards/    /leaderboards
-│   ├── m/[code]/        /m/<code> (live view), /m/<code>/score (scorer, with its actions.ts)
+│   ├── m/[code]/        /m/<code> (live view, with actions.ts for the public refresh), /m/<code>/score (scorer, with its own actions.ts)
 │   ├── matches/         /matches, /matches/new (with the create-match action)
 │   ├── players/         /players (with add/edit/archive actions)
 │   └── this-week/       /this-week
@@ -47,9 +47,10 @@ src/
 │                        session.ts + admin-password.ts + admin-auth.ts (admin login), players.ts, rate-limit.ts,
 │                        this-week.ts (loads match day, attendance, teams), team-history.ts,
 │                        match.ts (loads matches), match-code.ts (public code, PIN), match-settings.ts (rules validation),
-│                        scorer.ts (loads a match's innings, scorer lock, writes), scorer-session.ts (scorer cookie), scorer-view.ts
-│   ├── supabase/        server.ts (service-role client, server only)
-│   └── scoring/         engine.ts (pure scoring engine), entries.ts (database rows to engine entries), types.ts; tests sit beside the code
+│                        scorer.ts (loads a match's innings, scorer lock, writes), scorer-session.ts (scorer cookie), scorer-view.ts,
+│                        live.ts + live-types.ts (public match snapshot), live-view.ts (snapshot to scores, animation diff)
+│   ├── supabase/        server.ts (service-role client, server only), browser.ts (read-only anon client for Realtime)
+│   └── scoring/         engine.ts (pure scoring engine), entries.ts (database rows to engine entries), replay.ts, scorecard.ts, commentary.ts, live-events.ts, match-rules.ts, types.ts; tests sit beside the code
 └── styles/              globals.css (Eigen theme variables, grid background, .frame/.kicker/.chip/.badge)
 ```
 
@@ -63,12 +64,12 @@ There is no `vendors/ui/` yet. Create it when shadcn/ui is added, and set the
 
 | URL | Page component | Sections, in order |
 |-----|----------------|--------------------|
-| `/` | `page/home` | `home/live-banner` |
+| `/` | `page/home` | `home/live-banner` (live matches and the last result) |
 | `/players` | `page/players` | `players/player-list` |
 | `/this-week` | `page/this-week` | `this-week/team-shuffle` (uses `match-day-form`, `attendance-form`, `team-builder`, `confirmed-teams`) |
 | `/matches` | `page/matches` | `matches/match-history` |
 | `/matches/new` | `page/new-match` | `new-match/match-wizard` (uses `wizard-client`, `toss-coin`, `match-share`) |
-| `/m/[code]` | `page/live-match` | `live-match/live-score` (match details only; live scoring comes later) |
+| `/m/[code]` | `page/live-match` | `live-match/live-score` (loads the snapshot, then `live-view` with the `live`, `scorecard`, `commentary` and `teams` tabs and the animation layer) |
 | `/m/[code]/score` | `page/scorer` | `scorer/scorer-gate` (PIN screen or the scorer app: `setup-innings`, `scoring-panel`, innings break and result in `scorer-app`) |
 | `/leaderboards` | `page/leaderboards` | `leaderboards/leaderboard-tables` |
 | `/admin/login` | `page/admin-login` | `admin-login/admin-login-form` |
@@ -90,6 +91,7 @@ There is no `vendors/ui/` yet. Create it when shadcn/ui is added, and set the
 - Mobile first: buttons and inputs are at least 44px tall, inputs use 16px text so iOS does not zoom, and the header collapses to a menu below `md`.
 - Base element styles (`a`, `body`) live in `@layer base`. Unlayered CSS would beat Tailwind utilities and silently change link colours.
 - A client component that calls `usePathname()` must sit inside `<Suspense>` (see `site-header.tsx`), or dynamic routes fail to build.
+- Live page: the server sends a snapshot of every ball and event (nothing private). The browser recomputes the score from it with the same engine. Supabase Realtime (the read-only anon key, tables `balls`, `match_events`, `innings`, `matches`) only says "something changed"; the page then re-reads the snapshot through the `getLiveSnapshot` action, so undo and missed messages heal themselves. If Realtime is down it polls every 5 seconds. Animations come from diffing the previous and new snapshot (`diffEvents`) and are skipped while the tab is hidden.
 - Scoring: only the balls and events are stored. Every scoring action re-loads the innings, has `lib/scoring/engine.ts` validate the ball, writes it, then `syncAfterChange` closes or reopens the innings and sets the match status and result. Undo deletes the newest ball or event (never the openers).
 - Scorer lock: entering the PIN (or "Score as admin") stores a new session id in `match_secrets.scorer_session_id` and sets a signed per-match cookie. Any other device holding an older session is rejected by the server and shows the PIN screen. A duplicate tap is stopped by the unique `(innings_id, seq)` constraint.
 - Retiring a batter and timed out are not offered in the wicket sheet yet, because the engine would count them as a delivery.

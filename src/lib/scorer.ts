@@ -2,6 +2,7 @@ import "server-only";
 import { cookies } from "next/headers";
 import { loadMatchByCode, type MatchSummary } from "@/lib/match";
 import { computeInnings, matchResult } from "@/lib/scoring/engine";
+import { rulesFor } from "@/lib/scoring/match-rules";
 import { nextSeq, rowsToEntries, type BallRow, type EventRow } from "@/lib/scoring/entries";
 import type { BallInput, Entry, InningsState, Rules } from "@/lib/scoring/types";
 import { readScorerToken, scorerCookieName } from "@/lib/scorer-session";
@@ -32,19 +33,6 @@ export type ScorerData = {
   current: InningsData | null;
   phase: Phase;
 };
-
-/** Engine rules for one innings. A team with fewer players than the match setting limits the wickets. */
-export function rulesFor(match: MatchSummary, battingTeamSize: number): Rules {
-  return {
-    overs: match.overs,
-    playersPerSide: Math.max(2, Math.min(match.playersPerSide, battingTeamSize)),
-    widePenalty: match.widePenalty,
-    noBallPenalty: match.noBallPenalty,
-    freeHit: match.freeHit,
-    lastManStands: match.lastManStands,
-    maxOversPerBowler: match.maxOversPerBowler,
-  };
-}
 
 /** Who bats in the first innings, from the toss. */
 export function firstBattingTeam(match: MatchSummary) {
