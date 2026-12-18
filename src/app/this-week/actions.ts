@@ -63,6 +63,8 @@ const teamsSchema = z.object({
   nameB: z.string().trim().min(1, "Name team B").max(30),
   teamA: z.array(z.string().uuid()).min(1, "Team A has no players"),
   teamB: z.array(z.string().uuid()).min(1, "Team B has no players"),
+  captainA: z.string().uuid().optional().or(z.literal("")),
+  captainB: z.string().uuid().optional().or(z.literal("")),
 });
 
 const colors = { A: "#2fb8f0", B: "#f6b04a" };
@@ -83,9 +85,14 @@ export async function confirmTeams(_previous: WeekFormState, formData: FormData)
     nameB: formData.get("nameB"),
     teamA: parseIds(formData.get("teamA")),
     teamB: parseIds(formData.get("teamB")),
+    captainA: formData.get("captainA") ?? "",
+    captainB: formData.get("captainB") ?? "",
   });
   if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Check the teams" };
   const { matchDayId, nameA, nameB, teamA, teamB } = parsed.data;
+  // A captain must be on that team; otherwise the highest-rated player is used.
+  const chosenA = parsed.data.captainA && teamA.includes(parsed.data.captainA) ? parsed.data.captainA : null;
+  const chosenB = parsed.data.captainB && teamB.includes(parsed.data.captainB) ? parsed.data.captainB : null;
   if (nameA.toLowerCase() === nameB.toLowerCase()) return { error: "The two teams need different names" };
 
   const all = [...teamA, ...teamB];
@@ -128,8 +135,8 @@ export async function confirmTeams(_previous: WeekFormState, formData: FormData)
       const rowB = same(teamB, colors.B);
       if (!rowA || !rowB) return { error: "A match already uses these teams, so the players can't be changed. You can still rename them." };
       const renamed = await Promise.all([
-        db.from("teams").update({ name: nameA }).eq("id", rowA.id),
-        db.from("teams").update({ name: nameB }).eq("id", rowB.id),
+        db.from("teams").update({ name: nameA, ...(chosenA ? { captain_id: chosenA } : {}) }).eq("id", rowA.id),
+        db.from("teams").update({ name: nameB, ...(chosenB ? { captain_id: chosenB } : {}) }).eq("id", rowB.id),
       ]);
       const failed = renamed.find((r) => r.error);
       if (failed?.error) return { error: failed.error.message };
@@ -140,8 +147,8 @@ export async function confirmTeams(_previous: WeekFormState, formData: FormData)
     if (deleteError) return { error: deleteError.message };
   }
 
-  const side = (name: string, color: string, ids: string[]) => {
-    const captain = [...ids].sort((a, b) => (rating.get(b) ?? 0) - (rating.get(a) ?? 0))[0] ?? null;
+  const side = (name: string, color: string, ids: string[], chosen: string | null) => {
+    const captain = chosen ?? [...ids].sort((a, b) => (rating.get(b) ?? 0) - (rating.get(a) ?? 0))[0] ?? null;
     return {
       name,
       color,
@@ -153,7 +160,7 @@ export async function confirmTeams(_previous: WeekFormState, formData: FormData)
 
   const { data: created, error: createError } = await db
     .from("teams")
-    .insert([side(nameA, colors.A, teamA), side(nameB, colors.B, teamB)])
+    .insert([side(nameA, colors.A, teamA, chosenA), side(nameB, colors.B, teamB, chosenB)])
     .select("id, name");
   if (createError || !created) return { error: createError?.message ?? "Could not save the teams" };
 

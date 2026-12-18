@@ -30,7 +30,7 @@ export async function TeamShuffle() {
 
   const initial =
     teams.length === 2
-      ? { nameA: teams[0].name, nameB: teams[1].name, teamA: teams[0].playerIds, teamB: teams[1].playerIds }
+      ? { nameA: teams[0].name, nameB: teams[1].name, teamA: teams[0].playerIds, teamB: teams[1].playerIds, captainA: teams[0].captainId, captainB: teams[1].captainId }
       : null;
 
   return (
@@ -74,6 +74,7 @@ export async function TeamShuffle() {
               key={`${matchDay.id}:${attendees.map((a) => a.id).join(",")}`}
               matchDayId={matchDay.id}
               attendees={attendees}
+              everyone={players.map((p) => ({ id: p.id, name: p.name, role: p.role, rating: p.skill_rating }))}
               history={history}
               initial={initial}
             />

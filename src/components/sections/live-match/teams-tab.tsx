@@ -48,7 +48,7 @@ export function TeamsTab({ snapshot }: { snapshot: LiveSnapshot }) {
             ))}
         </ul>
         {snapshot.notes ? <p className="mt-3 text-sm text-muted">House rules: {snapshot.notes}</p> : null}
-        {snapshot.tossText ? <p className="mt-3 text-sm text-muted">{snapshot.tossText}</p> : null}
+        <p className="mt-3 text-sm text-muted">{snapshot.tossText ?? "The toss has not been done yet."}</p>
       </section>
     </div>
   );

@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import type { PanelData } from "@/lib/scorer-view";
 import { ScoringPanel } from "./scoring-panel";
 import { SetupInnings } from "./setup-innings";
+import { TossStep } from "./toss-step";
 import { useScorerAction } from "./use-scorer-action";
 
 function UndoButton({ data }: { data: PanelData }) {
@@ -85,6 +86,7 @@ function MatchDone({ data }: { data: PanelData }) {
 }
 
 export function ScorerApp({ data }: { data: PanelData }) {
+  if (data.phase === "setup" && data.tossPending) return <TossStep data={data} />;
   if (data.phase === "setup") return <SetupInnings data={data} />;
   if (data.phase === "break") return <InningsBreak data={data} />;
   if (data.phase === "done") return <MatchDone data={data} />;
