@@ -15,6 +15,8 @@ const eslintConfig = defineConfig([
     // Agent skills are not app code
     ".agents/**",
     ".claude/**",
+    // The intro video is its own Remotion project
+    "video/**",
   ]),
 ]);
 

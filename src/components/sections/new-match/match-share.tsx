@@ -11,6 +11,9 @@ type MatchShareProps = {
   pin: string;
   teamA: string;
   teamB: string;
+  tossPending?: boolean;
+  /** Hides this screen so the admin can create the next match of the day. */
+  onAnother?: () => void;
 };
 
 /** The configured site URL, or this browser's own address when that is still localhost (so a phone can scan it). */
@@ -53,7 +56,7 @@ export function QrCard({ title, note, url, children }: { title: string; note: st
   );
 }
 
-export function MatchShare({ code, pin, teamA, teamB }: MatchShareProps) {
+export function MatchShare({ code, pin, teamA, teamB, tossPending, onAnother }: MatchShareProps) {
   const base = baseUrl();
   const publicUrl = `${base}/m/${code}`;
   const scorerUrl = `${base}/m/${code}/score`;
@@ -67,6 +70,7 @@ export function MatchShare({ code, pin, teamA, teamB }: MatchShareProps) {
           {teamA} <span className="text-faint">vs</span> {teamB}
         </h2>
         <p className="mt-1 font-mono text-xs uppercase tracking-[0.14em] text-faint">Code {code}</p>
+        {tossPending ? <p className="mt-2 text-sm text-amber">Toss to come. The scorer records it before the first ball.</p> : null}
       </div>
 
       <div className="grid gap-5 md:grid-cols-2">
@@ -96,6 +100,11 @@ export function MatchShare({ code, pin, teamA, teamB }: MatchShareProps) {
       <p className="text-center text-sm text-muted">
         Write the PIN down now. It is stored scrambled and can&apos;t be shown again.
       </p>
+      {onAnother ? (
+        <Button type="button" onClick={onAnother}>
+          Create another match
+        </Button>
+      ) : null}
       <div className="grid gap-2 sm:grid-cols-2">
         <Link
           href={`/m/${code}`}

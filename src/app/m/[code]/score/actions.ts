@@ -136,6 +136,19 @@ export async function recordBall(code: string, ball: BallPayload): Promise<Actio
   });
 }
 
+/** Records the toss for a match that was created without one. Allowed until the first innings starts. */
+export async function recordToss(code: string, toss: { winnerId: string; decision: "bat" | "bowl" }): Promise<ActionResult> {
+  const parsed = z.object({ winnerId: ids.player, decision: z.enum(["bat", "bowl"]) }).safeParse(toss);
+  if (!parsed.success) return no("Choose who won the toss and bat or bowl");
+  return withScorer(code, async (data, db) => {
+    if (data.innings.length > 0) return "The match has started, so the toss can't change";
+    const { teamA, teamB } = data.match;
+    if (parsed.data.winnerId !== teamA.id && parsed.data.winnerId !== teamB.id) return "The toss winner must be one of the two teams";
+    const { error } = await db.from("matches").update({ toss_winner_id: parsed.data.winnerId, toss_decision: parsed.data.decision }).eq("id", data.match.id);
+    if (error) return error.message;
+  });
+}
+
 export async function setOpeners(code: string, openers: { striker: string; nonStriker: string; bowler: string }): Promise<ActionResult> {
   const parsed = z.object({ striker: ids.player, nonStriker: ids.player, bowler: ids.player }).safeParse(openers);
   if (!parsed.success) return no("Pick both batters and the bowler");
@@ -144,6 +157,7 @@ export async function setOpeners(code: string, openers: { striker: string; nonSt
 
   return withScorer(code, async (initial, db) => {
     let data = initial;
+    if (!data.match.tossWinnerId || !data.match.tossDecision) return "Record the toss first";
     if (data.phase !== "setup") return "This innings has already started";
     if (!data.current) {
       await createInnings(db, data);

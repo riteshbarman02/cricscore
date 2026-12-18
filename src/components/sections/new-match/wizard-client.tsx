@@ -31,6 +31,8 @@ export function WizardClient({ teamA, teamB }: { teamA: WizardTeam; teamB: Wizar
   const [problem, setProblem] = useState<string | null>(null);
   const [winnerId, setWinnerId] = useState<string | null>(null);
   const [decision, setDecision] = useState<"bat" | "bowl" | null>(null);
+  // After a match is created the share screen shows; "Create another" hides it and keeps the rules for the next one.
+  const [shownCode, setShownCode] = useState<string | null>(null);
   const [form, setForm] = useState<Form>({
     overs: "6",
     playersPerSide: String(Math.max(2, Math.min(15, Math.min(teamA.playerCount, teamB.playerCount)))),
@@ -43,8 +45,24 @@ export function WizardClient({ teamA, teamB }: { teamA: WizardTeam; teamB: Wizar
     notes: "",
   });
 
-  if (state.created) {
-    return <MatchShare code={state.created.code} pin={state.created.pin} teamA={teamA.name} teamB={teamB.name} />;
+  if (state.created && state.created.code !== shownCode) {
+    const created = state.created;
+    return (
+      <MatchShare
+        code={created.code}
+        pin={created.pin}
+        teamA={teamA.name}
+        teamB={teamB.name}
+        tossPending={created.tossPending}
+        onAnother={() => {
+          setShownCode(created.code);
+          setWinnerId(null);
+          setDecision(null);
+          setProblem(null);
+          setStep(2);
+        }}
+      />
+    );
   }
 
   const set = <K extends keyof Form>(key: K, value: Form[K]) => setForm((current) => ({ ...current, [key]: value }));
@@ -74,11 +92,17 @@ export function WizardClient({ teamA, teamB }: { teamA: WizardTeam; teamB: Wizar
     setStep((current) => Math.min(current + 1, steps.length - 1));
   };
 
-  const create = () => {
-    if (!winnerId) return setProblem("Do the toss first");
-    if (!decision) return setProblem("Choose bat or bowl");
+  const create = (later = false) => {
+    if (!later) {
+      if (!winnerId) return setProblem("Do the toss first, or choose \"Decide the toss later\"");
+      if (!decision) return setProblem("Choose bat or bowl");
+    }
     setProblem(null);
     const data = toFormData();
+    if (later) {
+      data.set("tossWinnerId", "");
+      data.set("tossDecision", "");
+    }
     startTransition(() => formAction(data));
   };
 
@@ -231,6 +255,7 @@ export function WizardClient({ teamA, teamB }: { teamA: WizardTeam; teamB: Wizar
         {step === 2 ? (
           <>
             <h2 className="font-serif text-2xl">Toss</h2>
+            <p className="text-sm text-muted">Not played yet? Create the match now. The scorer records the toss before the first ball.</p>
             <TossCoin teamA={teamA} teamB={teamB} winnerId={winnerId} onWinner={setWinnerId} />
 
             {winner ? (
@@ -271,11 +296,16 @@ export function WizardClient({ teamA, teamB }: { teamA: WizardTeam; teamB: Wizar
               Next
             </Button>
           ) : (
-            <Button type="button" onClick={create} disabled={pending} className="flex-1">
+            <Button type="button" onClick={() => create()} disabled={pending} className="flex-1">
               {pending ? "Creating..." : "Create match"}
             </Button>
           )}
         </div>
+        {step === 2 ? (
+          <Button type="button" variant="ghost" onClick={() => create(true)} disabled={pending}>
+            Decide the toss later
+          </Button>
+        ) : null}
       </section>
     </div>
   );

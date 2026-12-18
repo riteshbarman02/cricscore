@@ -11,14 +11,15 @@ import { serviceClient } from "@/lib/supabase/server";
 export type CreateMatchState = {
   error?: string;
   /** Shown once: the PIN is stored hashed and can't be read back. */
-  created?: { code: string; pin: string };
+  created?: { code: string; pin: string; tossPending: boolean };
 };
 
+// The toss can be left for later (both fields empty): the scorer records it before the first ball.
 const toss = z.object({
   teamAId: z.string().uuid(),
   teamBId: z.string().uuid(),
-  tossWinnerId: z.string().uuid("Do the toss first"),
-  tossDecision: z.enum(["bat", "bowl"], { message: "Choose bat or bowl" }),
+  tossWinnerId: z.string().uuid("Do the toss first").optional().or(z.literal("")),
+  tossDecision: z.enum(["bat", "bowl"], { message: "Choose bat or bowl" }).optional().or(z.literal("")),
 });
 
 export async function createMatch(_previous: CreateMatchState, formData: FormData): Promise<CreateMatchState> {
@@ -29,10 +30,13 @@ export async function createMatch(_previous: CreateMatchState, formData: FormDat
 
   const tossResult = toss.safeParse(Object.fromEntries(formData));
   if (!tossResult.success) return { error: tossResult.error.issues[0]?.message ?? "Check the toss" };
-  const { teamAId, teamBId, tossWinnerId, tossDecision } = tossResult.data;
+  const { teamAId, teamBId } = tossResult.data;
+  const tossWinnerId = tossResult.data.tossWinnerId || null;
+  const tossDecision = tossResult.data.tossDecision || null;
 
   if (teamAId === teamBId) return { error: "Pick two different teams" };
-  if (tossWinnerId !== teamAId && tossWinnerId !== teamBId) return { error: "The toss winner must be one of the two teams" };
+  if (Boolean(tossWinnerId) !== Boolean(tossDecision)) return { error: "Finish the toss, or leave it for later" };
+  if (tossWinnerId && tossWinnerId !== teamAId && tossWinnerId !== teamBId) return { error: "The toss winner must be one of the two teams" };
 
   const db = serviceClient();
   const { data: teams, error: teamsError } = await db
@@ -80,6 +84,6 @@ export async function createMatch(_previous: CreateMatchState, formData: FormDat
     return { error: secretError.message };
   }
 
-  revalidatePath("/matches");
-  return { created: { code, pin } };
+  revalidatePath("/", "layout");
+  return { created: { code, pin, tossPending: !tossWinnerId } };
 }

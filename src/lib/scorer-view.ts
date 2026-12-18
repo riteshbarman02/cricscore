@@ -21,6 +21,9 @@ export type PanelData = {
   canUndo: boolean;
   result: string | null;
   nextInningsPending: boolean;
+  /** True until the toss is recorded; the scorer must do it before the first innings. */
+  tossPending: boolean;
+  sides: { a: { id: string; name: string }; b: { id: string; name: string } };
 };
 
 const view = (team: ScorerData["teams"][string]): TeamView => ({ id: team.id, name: team.name, color: team.color, players: team.players });
@@ -62,5 +65,7 @@ export function toPanelData(data: ScorerData, code: string): PanelData {
     canUndo: Boolean(current && current.hasOpeners && current.entries.some((e) => !(e.kind === "event" && e.type === "openers"))),
     result: phase === "done" ? match.resultText : null,
     nextInningsPending: inBreak,
+    tossPending: !match.tossWinnerId || !match.tossDecision,
+    sides: { a: { id: match.teamA.id, name: match.teamA.name }, b: { id: match.teamB.id, name: match.teamB.name } },
   };
 }
